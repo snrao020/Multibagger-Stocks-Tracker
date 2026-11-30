@@ -1,0 +1,636 @@
+<!DOCTYPE html><html class="dark" lang="en"><head><meta charset="utf-8"><meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" name="viewport"><meta content="mobile_tab" name="shell-type"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet"><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config = { darkMode: "class", theme: { extend: { "colors": { "surface-container": "#1c2028", "surface-container-high": "#262a33", "primary": "#ffc174", "primary-fixed": "#ffddb8", "on-primary-container": "#613b00", "tertiary-fixed": "#ffdad7", "error": "#ffb4ab", "secondary-fixed": "#6bff8f", "on-secondary": "#003915", "tertiary-container": "#ff938c", "tertiary": "#ffbcb7", "outline": "#a08e7a", "surface-container-low": "#181c24", "on-background": "#dfe2ee", "on-tertiary": "#68000a", "primary-fixed-dim": "#ffb95f", "surface-tint": "#ffb95f", "on-tertiary-fixed-variant": "#930013", "surface-container-highest": "#31353e", "secondary-fixed-dim": "#4ae176", "inverse-primary": "#855300", "on-secondary-container": "#004119", "on-tertiary-fixed": "#410004", "secondary": "#4ae176", "on-primary-fixed-variant": "#653e00", "background": "#0f131c", "on-secondary-fixed-variant": "#005321", "on-surface": "#dfe2ee", "surface-bright": "#353942", "inverse-surface": "#dfe2ee", "inverse-on-surface": "#2c3039", "on-error-container": "#ffdad6", "on-tertiary-container": "#8d0012", "surface-container-lowest": "#0a0e16", "surface-dim": "#0f131c", "surface": "#0f131c", "primary-container": "#f59e0b", "on-secondary-fixed": "#002109", "surface-variant": "#31353e", "outline-variant": "#534434", "tertiary-fixed-dim": "#ffb3ad", "secondary-container": "#00b954", "error-container": "#93000a", "on-surface-variant": "#d8c3ad", "on-primary": "#472a00", "on-error": "#690005", "on-primary-fixed": "#2a1700" }, "borderRadius": { "DEFAULT": "0.25rem", "lg": "0.5rem", "xl": "0.75rem", "full": "9999px" }, "spacing": { "space-xl": "2rem", "margin-desktop": "2.5rem", "space-xs": "0.25rem", "space-sm": "0.5rem", "space-md": "0.75rem", "space-lg": "1.25rem", "gutter-desktop": "1.5rem", "gutter": "1rem", "margin": "1rem" }, "fontFamily": { "data-mono-md": ["Inter"], "headline-sm": ["Inter"], "headline-md": ["Inter"], "display-lg": ["Inter"], "label-sm": ["Inter"], "headline-lg": ["Inter"], "body-md": ["Inter"], "body-sm": ["Inter"], "display-lg-mobile": ["Inter"], "data-mono-sm": ["Inter"], "label-md": ["Inter"], "body-lg": ["Inter"], "data-mono-lg": ["Inter"] }, "fontSize": { "data-mono-md": ["14px", {"lineHeight": "20px", "fontWeight": "500"}], "headline-sm": ["18px", {"lineHeight": "24px", "fontWeight": "600"}], "headline-md": ["22px", {"lineHeight": "28px", "letterSpacing": "-0.01em", "fontWeight": "600"}], "display-lg": ["40px", {"lineHeight": "48px", "letterSpacing": "-0.02em", "fontWeight": "700"}], "label-sm": ["10px", {"lineHeight": "12px", "letterSpacing": "0.05em", "fontWeight": "700"}], "headline-lg": ["28px", {"lineHeight": "36px", "letterSpacing": "-0.015em", "fontWeight": "600"}], "body-md": ["14px", {"lineHeight": "20px", "fontWeight": "400"}], "body-sm": ["12px", {"lineHeight": "16px", "fontWeight": "400"}], "display-lg-mobile": ["30px", {"lineHeight": "36px", "letterSpacing": "-0.01em", "fontWeight": "700"}], "data-mono-sm": ["11px", {"lineHeight": "14px", "fontWeight": "500"}], "label-md": ["13px", {"lineHeight": "16px", "letterSpacing": "0.02em", "fontWeight": "600"}], "body-lg": ["16px", {"lineHeight": "24px", "fontWeight": "400"}], "data-mono-lg": ["18px", {"lineHeight": "24px", "fontWeight": "600"}] } } } }</script><style>@layer base{html,body{width:100vw;margin:0;padding:0;background-color:#0f131c;}body{overscroll-behavior:none;}.pb-safe{padding-bottom:env(safe-area-inset-bottom,0px);}.pt-safe{padding-top:env(safe-area-inset-top,0px);}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}</style></head><body class="bg-surface font-body-md text-body-md text-on-surface flex flex-col min-h-screen"><header class="fixed top-0 w-full z-50 pt-safe bg-surface/85 backdrop-blur-xl shadow-[0_1px_8px_rgba(0,0,0,0.35)]"><div class="h-20 px-margin flex flex-col justify-center gap-space-xs"><div class="flex items-center justify-between"><div class="flex items-center gap-space-sm"><img alt="Multibagger Logo" class="h-8 w-auto object-contain" src="https://lh3.googleusercontent.com/aida/ALJJyrB7XnJ0c-i1hNEpgOgBmaTcOJUdVzlbvNxhVM1--pAfvb1tEIVM3icvDeTFZqxf633JhXFYQ1kvp8QHg0vN6WDg51cAIgJYe6CKITWLF5g3M5dWUVJYnvj4sVO4EFZWZNZUIP2U0tPd2BkTNqm-LMZPTrFGo0QwZjBnxPhdJuxbQXJJMEzrKfy2KWaW__33qZ06XZpfNJRCuDWG4O9ZVnvnMTjLkjNoNhNefy6pEh4c"><div class="flex flex-col"><div class="flex items-center gap-space-xs"><span class="font-headline-sm text-headline-sm text-primary font-bold tracking-tight">Multibagger Stocks Tracker</span></div><span class="font-label-sm text-label-sm text-on-surface-variant font-medium">Trade together, achieve together</span></div></div><div class="flex items-center gap-space-sm"><button aria-label="User Profile" class="w-8 h-8 rounded-full bg-primary flex items-center justify-center"><span class="material-symbols-outlined text-on-primary text-[18px]">person</span></button></div></div><div class="flex items-center justify-between pt-0.5"><div class="flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-surface-container-high"><span class="w-2 h-2 rounded-full bg-secondary animate-pulse"></span><span class="font-data-mono-sm text-data-mono-sm text-secondary font-semibold">NSE: OPEN</span><span class="font-data-mono-sm text-data-mono-sm text-primary font-medium">• Yahoo Finance (.NS)</span><span class="font-data-mono-sm text-data-mono-sm text-on-surface-variant">• 30s auto</span></div><span class="font-headline-sm text-headline-sm text-on-surface font-semibold">Watchlist</span></div></div></header><main class="flex flex-col relative w-full pt-20 pb-24 bg-surface min-h-screen"><div class="flex flex-col w-full text-on-surface">
+<!-- Hero Visual Frame with Inspiration Graphic -->
+<section class="relative w-full rounded-2xl overflow-hidden shadow-xl mb-4">
+<div class="relative w-full min-h-[220px] flex flex-col justify-end p-4 bg-cover bg-center" style="background-image: linear-gradient(180deg, rgba(15,19,28,0.2) 0%, rgba(15,19,28,0.85) 65%, #0f131c 100%), url('https://lh3.googleusercontent.com/aida-public/AB6AXuAcLGRvHOxBDA7EIiI5C5I5CUuwECOTheFLHSzcD4oFQmKr3ac85v7aw_eFQye2ILnyPeMXE591TWy5wHUth1e_OQ1uhKUyvHUOiVjAeTAuk7AVLCCqmMOAH5PP3QQS5Qyh8QTi4AxOEDW7PWwkim8Sc3HWVfU5cR9PYqFS6tK6xD5EWm9y-wBBCy3ipB_NlNnvaoJ2XgGqrODb_2VPNevofcWjiJPDrj7deR1VtN8');">
+<!-- Market Live Telemetry Pill -->
+<div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-surface-container-highest/90 backdrop-blur-md mb-2.5 self-start"><span class="w-2.5 h-2.5 rounded-full bg-secondary animate-ping"></span><span class="font-data-mono-sm text-data-mono-sm text-secondary font-bold tracking-wider">LIVE NSE MARKET</span><span class="px-1.5 py-0.5 rounded bg-surface-container text-primary font-data-mono-sm text-data-mono-sm font-semibold">Yahoo Finance (.NS)</span><span class="font-data-mono-sm text-data-mono-sm text-on-surface-variant font-medium">• <span id="countdown">34</span>s sync</span></div>
+<div class="flex flex-col">
+<h2 class="font-headline-lg text-headline-lg text-primary font-bold tracking-tight">Multibagger Stocks Tracker</h2>
+<p class="font-body-md text-body-md text-on-surface-variant">Trade together, achieve together • Institutional Terminal</p>
+</div>
+<!-- Quick Action Buttons -->
+<div class="flex flex-wrap items-center gap-2 mt-3 pt-2">
+<button class="inline-flex items-center gap-1.5 px-3 py-2 min-h-[44px] rounded-lg bg-surface-container-high/90 text-on-surface font-label-md text-label-md active:bg-surface-bright transition-colors shadow-sm">
+<span class="material-symbols-outlined text-primary text-[18px]">bolt</span>
+<span>Private Watchlist</span>
+</button>
+<button class="inline-flex items-center gap-1.5 px-3.5 py-2 min-h-[44px] rounded-lg bg-primary-container text-on-primary-container font-label-md text-label-md font-bold active:opacity-90 shadow-md" onclick="openModal('Long Term')">
+<span class="material-symbols-outlined text-[18px]">add_circle</span>
+<span>Add Scrip</span>
+</button>
+<button class="inline-flex items-center gap-1.5 px-3 py-2 min-h-[44px] rounded-lg bg-surface-container-high/90 text-on-surface font-label-md text-label-md active:bg-surface-bright transition-colors shadow-sm">
+<span class="material-symbols-outlined text-secondary text-[18px]">install_mobile</span>
+<span>Install PWA</span>
+</button>
+</div>
+</div>
+</section>
+<!-- Market Offline / Simulation Control Drawer -->
+<section class="mb-4 px-1"><div class="flex flex-col sm:flex-row sm:items-center justify-between p-3 rounded-xl bg-surface-container-low shadow-sm gap-2.5"><div class="flex items-center gap-2.5"><span class="w-3 h-3 rounded-full bg-secondary shrink-0"></span><div class="flex flex-col"><div class="flex items-center gap-2 flex-wrap"><span class="font-label-md text-label-md text-on-surface font-semibold">Data Feed: 9:15 - 15:30 IST Session</span><span class="px-2 py-0.5 rounded-full bg-secondary/15 text-secondary font-data-mono-sm text-data-mono-sm font-semibold">Source: Yahoo Finance (.NS)</span></div><span class="font-data-mono-sm text-data-mono-sm text-on-surface-variant">Free Yahoo Finance Engine • Real-time 30s auto-refresh • No API key required</span></div></div><div class="flex items-center gap-2 self-end sm:self-auto"><button class="px-2.5 py-1.5 min-h-[44px] rounded-lg bg-surface-container-high font-data-mono-sm text-data-mono-sm text-primary flex items-center gap-1 active:bg-surface-bright transition-colors" id="sim-btn" onclick="toggleSim()"><span class="material-symbols-outlined text-[16px]">sync</span><span id="sim-text">Tick: Active</span></button></div></div></section>
+<!-- ACCORDION 1: Long Term (1+ years) -->
+<section class="mb-4">
+<div class="rounded-xl overflow-hidden bg-surface-container shadow-md">
+<!-- Header -->
+<button class="w-full min-h-[52px] px-4 py-3 flex items-center justify-between bg-surface-container-high text-left active:bg-surface-bright transition-colors" onclick="toggleAccordion('long-term-content', 'long-term-icon')">
+<div class="flex items-center gap-2.5">
+<span class="material-symbols-outlined text-primary text-[22px] transition-transform duration-200" id="long-term-icon">expand_more</span>
+<div class="flex items-center gap-2">
+<span class="font-headline-sm text-headline-sm text-on-surface font-bold">Long Term</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">(1+ years)</span>
+</div>
+</div>
+<div class="flex items-center gap-2">
+<span class="px-2.5 py-1 rounded-full bg-primary/15 text-primary font-data-mono-sm text-data-mono-sm font-bold">4 / 10 Stocks</span>
+</div>
+</button>
+<!-- Content -->
+<div class="w-full" id="long-term-content">
+<div class="w-full overflow-x-auto pb-1">
+<table class="w-full min-w-[760px] text-left border-collapse">
+<thead>
+<tr class="bg-surface-container-lowest text-on-surface-variant font-label-sm text-label-sm uppercase tracking-wider">
+<th class="py-2.5 px-3 sticky left-0 z-10 bg-surface-container-lowest min-w-[150px]">Stock / Scrip</th>
+<th class="py-2.5 px-3 min-w-[110px]">LTP (Live)</th>
+<th class="py-2.5 px-3 min-w-[110px]">Entry Price</th>
+<th class="py-2.5 px-3 min-w-[110px]">Target</th>
+<th class="py-2.5 px-3 min-w-[110px]">Stop Loss</th>
+<th class="py-2.5 px-3 min-w-[90px]">Horizon</th>
+<th class="py-2.5 px-3 text-right min-w-[70px]">Actions</th>
+</tr>
+</thead>
+<tbody class="divide-y-0">
+<!-- Row 1: SAILIFE (Target Near Highlight) -->
+<tr class="bg-surface-container/60 hover:bg-surface-container-high/80 transition-colors bg-gradient-to-r from-secondary/5 via-transparent to-transparent">
+<td class="py-3 px-3 sticky left-0 z-10 bg-surface-container font-headline-sm text-headline-sm text-on-surface font-bold">
+<div class="flex items-center gap-1.5">
+<span class="text-primary font-bold">SAILIFE</span>
+<span class="px-1.5 py-0.5 rounded bg-surface-container-highest text-secondary font-label-sm text-label-sm">Active</span>
+</div>
+<span class="font-body-sm text-body-sm text-on-surface-variant font-normal block truncate max-w-[140px]">Sai Life Sciences</span>
+</td>
+<td class="py-3 px-3">
+<span class="font-data-mono-md text-data-mono-md font-bold text-on-surface block">₹842.50</span>
+<span class="inline-flex items-center gap-0.5 font-data-mono-sm text-data-mono-sm text-secondary font-semibold">
+                    ▲ +3.24%
+                  </span>
+</td>
+<td class="py-3 px-3">
+<span class="font-data-mono-md text-data-mono-md text-on-surface block">₹720.00</span>
+<span class="font-data-mono-sm text-data-mono-sm text-secondary font-medium">P&amp;L +17.01%</span>
+</td>
+<td class="py-3 px-3">
+<span class="font-data-mono-md text-data-mono-md text-primary font-semibold block">₹1,150.00</span>
+<span class="font-data-mono-sm text-data-mono-sm text-primary-fixed-dim">Dist +59.7%</span>
+</td>
+<td class="py-3 px-3">
+<span class="font-data-mono-md text-data-mono-md text-error block">₹660.00</span>
+<span class="font-data-mono-sm text-data-mono-sm text-on-surface-variant">SL -8.3%</span>
+</td>
+<td class="py-3 px-3 font-body-sm text-body-sm text-on-surface-variant">2-3 Years</td>
+<td class="py-3 px-3 text-right">
+<button class="w-8 h-8 rounded-lg bg-surface-container-highest flex items-center justify-center text-on-surface-variant hover:text-primary" onclick="openModal('Long Term', 'SAILIFE', 720, 1150, 660)">
+<span class="material-symbols-outlined text-[18px]">edit</span>
+</button>
+</td>
+</tr>
+<!-- Row 2: MINDCORP -->
+<tr class="bg-surface-container hover:bg-surface-container-high/80 transition-colors">
+<td class="py-3 px-3 sticky left-0 z-10 bg-surface-container font-headline-sm text-headline-sm text-on-surface font-bold">
+<div class="flex items-center gap-1.5">
+<span class="text-primary font-bold">MINDCORP</span>
+<span class="px-1.5 py-0.5 rounded bg-surface-container-highest text-primary font-label-sm text-label-sm">Momentum</span>
+</div>
+<span class="font-body-sm text-body-sm text-on-surface-variant font-normal block truncate max-w-[140px]">Minda Corporation</span>
+</td>
+<td class="py-3 px-3">
+<span class="font-data-mono-md text-data-mono-md font-bold text-on-surface block">₹586.30</span>
+<span class="inline-flex items-center gap-0.5 font-data-mono-sm text-data-mono-sm text-secondary font-semibold">
+                    ▲ +1.85%
+                  </span>
+</td>
+<td class="py-3 px-3">
+<span class="font-data-mono-md text-data-mono-md text-on-surface block">₹510.00</span>
+<span class="font-data-mono-sm text-data-mono-sm text-secondary font-medium">P&amp;L +14.96%</span>
+</td>
+<td class="py-3 px-3">
+<span class="font-data-mono-md text-data-mono-md text-primary font-semibold block">₹750.00</span>
+<span class="font-data-mono-sm text-data-mono-sm text-primary-fixed-dim">Dist +47.0%</span>
+</td>
+<td class="py-3 px-3">
+<span class="font-data-mono-md text-data-mono-md text-error block">₹470.00</span>
+<span class="font-data-mono-sm text-data-mono-sm text-on-surface-variant">SL -7.8%</span>
+</td>
+<td class="py-3 px-3 font-body-sm text-body-sm text-on-surface-variant">1-2 Years</td>
+<td class="py-3 px-3 text-right">
+<button class="w-8 h-8 rounded-lg bg-surface-container-highest flex items-center justify-center text-on-surface-variant hover:text-primary" onclick="openModal('Long Term', 'MINDCORP', 510, 750, 470)">
+<span class="material-symbols-outlined text-[18px]">edit</span>
+</button>
+</td>
+</tr>
+<!-- Row 3: ETERNAL -->
+<tr class="bg-surface-container hover:bg-surface-container-high/80 transition-colors">
+<td class="py-3 px-3 sticky left-0 z-10 bg-surface-container font-headline-sm text-headline-sm text-on-surface font-bold">
+<div class="flex items-center gap-1.5">
+<span class="text-primary font-bold">ETERNAL</span>
+<span class="px-1.5 py-0.5 rounded bg-surface-container-highest text-on-surface-variant font-label-sm text-label-sm">Consolidating</span>
+</div>
+<span class="font-body-sm text-body-sm text-on-surface-variant font-normal block truncate max-w-[140px]">Eternal Portfolio</span>
+</td>
+<td class="py-3 px-3">
+<span class="font-data-mono-md text-data-mono-md font-bold text-on-surface block">₹1,248.00</span>
+<span class="inline-flex items-center gap-0.5 font-data-mono-sm text-data-mono-sm text-error font-semibold">
+                    ▼ -0.65%
+                  </span>
+</td>
+<td class="py-3 px-3">
+<span class="font-data-mono-md text-data-mono-md text-on-surface block">₹1,180.00</span>
+<span class="font-data-mono-sm text-data-mono-sm text-secondary font-medium">P&amp;L +5.76%</span>
+</td>
+<td class="py-3 px-3">
+<span class="font-data-mono-md text-data-mono-md text-primary font-semibold block">₹1,800.00</span>
+<span class="font-data-mono-sm text-data-mono-sm text-primary-fixed-dim">Dist +52.5%</span>
+</td>
+<td class="py-3 px-3">
+<span class="font-data-mono-md text-data-mono-md text-error block">₹1,080.00</span>
+<span class="font-data-mono-sm text-data-mono-sm text-on-surface-variant">SL -8.4%</span>
+</td>
+<td class="py-3 px-3 font-body-sm text-body-sm text-on-surface-variant">3+ Years</td>
+<td class="py-3 px-3 text-right">
+<button class="w-8 h-8 rounded-lg bg-surface-container-highest flex items-center justify-center text-on-surface-variant hover:text-primary" onclick="openModal('Long Term', 'ETERNAL', 1180, 1800, 1080)">
+<span class="material-symbols-outlined text-[18px]">edit</span>
+</button>
+</td>
+</tr>
+<!-- Row 4: KFINTECH (Near Target Glow) -->
+<tr class="bg-surface-container hover:bg-surface-container-high/80 transition-colors bg-gradient-to-r from-primary-container/10 via-transparent to-transparent">
+<td class="py-3 px-3 sticky left-0 z-10 bg-surface-container font-headline-sm text-headline-sm text-on-surface font-bold">
+<div class="flex items-center gap-1.5">
+<span class="text-primary font-bold">KFINTECH</span>
+<span class="px-1.5 py-0.5 rounded bg-primary-container text-on-primary-container font-label-sm text-label-sm font-bold">Target Near</span>
+</div>
+<span class="font-body-sm text-body-sm text-on-surface-variant font-normal block truncate max-w-[140px]">KFin Technologies</span>
+</td>
+<td class="py-3 px-3">
+<span class="font-data-mono-md text-data-mono-md font-bold text-on-surface block">₹1,068.75</span>
+<span class="inline-flex items-center gap-0.5 font-data-mono-sm text-data-mono-sm text-secondary font-semibold">
+                    ▲ +4.12%
+                  </span>
+</td>
+<td class="py-3 px-3">
+<span class="font-data-mono-md text-data-mono-md text-on-surface block">₹920.00</span>
+<span class="font-data-mono-sm text-data-mono-sm text-secondary font-medium">P&amp;L +16.16%</span>
+</td>
+<td class="py-3 px-3">
+<span class="font-data-mono-md text-data-mono-md text-primary font-semibold block">₹1,450.00</span>
+<span class="font-data-mono-sm text-data-mono-sm text-primary-fixed-dim">Dist +57.6%</span>
+</td>
+<td class="py-3 px-3">
+<span class="font-data-mono-md text-data-mono-md text-error block">₹850.00</span>
+<span class="font-data-mono-sm text-data-mono-sm text-on-surface-variant">SL -7.6%</span>
+</td>
+<td class="py-3 px-3 font-body-sm text-body-sm text-on-surface-variant">2 Years</td>
+<td class="py-3 px-3 text-right">
+<button class="w-8 h-8 rounded-lg bg-surface-container-highest flex items-center justify-center text-on-surface-variant hover:text-primary" onclick="openModal('Long Term', 'KFINTECH', 920, 1450, 850)">
+<span class="material-symbols-outlined text-[18px]">edit</span>
+</button>
+</td>
+</tr>
+<!-- Rows 5 to 10: Placeholder Add Rows (44px min height touch target) -->
+<tr class="cursor-pointer bg-surface-container-low hover:bg-surface-container-high transition-colors" onclick="openModal('Long Term')">
+<td class="py-3 px-3 text-center" colspan="7">
+<div class="flex items-center justify-center gap-2 min-h-[44px] text-on-surface-variant hover:text-primary transition-colors">
+<span class="material-symbols-outlined text-[20px]">add_circle_outline</span>
+<span class="font-label-md text-label-md font-medium">Row 5: + Add Stock to Long Term</span>
+</div>
+</td>
+</tr>
+<tr class="cursor-pointer bg-surface-container-low/80 hover:bg-surface-container-high transition-colors" onclick="openModal('Long Term')">
+<td class="py-3 px-3 text-center" colspan="7">
+<div class="flex items-center justify-center gap-2 min-h-[44px] text-on-surface-variant hover:text-primary transition-colors">
+<span class="material-symbols-outlined text-[20px]">add_circle_outline</span>
+<span class="font-label-md text-label-md font-medium">Row 6: + Add Stock to Long Term</span>
+</div>
+</td>
+</tr>
+<tr class="cursor-pointer bg-surface-container-low hover:bg-surface-container-high transition-colors" onclick="openModal('Long Term')">
+<td class="py-3 px-3 text-center" colspan="7">
+<div class="flex items-center justify-center gap-2 min-h-[44px] text-on-surface-variant hover:text-primary transition-colors">
+<span class="material-symbols-outlined text-[20px]">add_circle_outline</span>
+<span class="font-label-md text-label-md font-medium">Row 7: + Add Stock to Long Term</span>
+</div>
+</td>
+</tr>
+<tr class="cursor-pointer bg-surface-container-low/80 hover:bg-surface-container-high transition-colors" onclick="openModal('Long Term')">
+<td class="py-3 px-3 text-center" colspan="7">
+<div class="flex items-center justify-center gap-2 min-h-[44px] text-on-surface-variant hover:text-primary transition-colors">
+<span class="material-symbols-outlined text-[20px]">add_circle_outline</span>
+<span class="font-label-md text-label-md font-medium">Row 8: + Add Stock to Long Term</span>
+</div>
+</td>
+</tr>
+<tr class="cursor-pointer bg-surface-container-low hover:bg-surface-container-high transition-colors" onclick="openModal('Long Term')">
+<td class="py-3 px-3 text-center" colspan="7">
+<div class="flex items-center justify-center gap-2 min-h-[44px] text-on-surface-variant hover:text-primary transition-colors">
+<span class="material-symbols-outlined text-[20px]">add_circle_outline</span>
+<span class="font-label-md text-label-md font-medium">Row 9: + Add Stock to Long Term</span>
+</div>
+</td>
+</tr>
+<tr class="cursor-pointer bg-surface-container-low/80 hover:bg-surface-container-high transition-colors" onclick="openModal('Long Term')">
+<td class="py-3 px-3 text-center" colspan="7">
+<div class="flex items-center justify-center gap-2 min-h-[44px] text-on-surface-variant hover:text-primary transition-colors">
+<span class="material-symbols-outlined text-[20px]">add_circle_outline</span>
+<span class="font-label-md text-label-md font-medium">Row 10: + Add Stock to Long Term</span>
+</div>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+</section>
+<!-- ACCORDION 2: Mid Term (3-12 months) -->
+<section class="mb-4">
+<div class="rounded-xl overflow-hidden bg-surface-container shadow-md">
+<!-- Header -->
+<button class="w-full min-h-[52px] px-4 py-3 flex items-center justify-between bg-surface-container-high text-left active:bg-surface-bright transition-colors" onclick="toggleAccordion('mid-term-content', 'mid-term-icon')">
+<div class="flex items-center gap-2.5">
+<span class="material-symbols-outlined text-primary text-[22px] transition-transform duration-200" id="mid-term-icon">expand_more</span>
+<div class="flex items-center gap-2">
+<span class="font-headline-sm text-headline-sm text-on-surface font-bold">Mid Term</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">(3-12 months)</span>
+</div>
+</div>
+<div class="flex items-center gap-2">
+<span class="px-2.5 py-1 rounded-full bg-surface-container-highest text-on-surface-variant font-data-mono-sm text-data-mono-sm font-semibold">0 / 10 Stocks</span>
+</div>
+</button>
+<!-- Content -->
+<div class="w-full" id="mid-term-content">
+<!-- Subtle info header banner -->
+<div class="p-3 bg-surface-container-low flex items-center gap-2">
+<span class="material-symbols-outlined text-primary text-[18px]">info</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">No mid-term stocks added yet. Tap any row to track breakout setups.</span>
+</div>
+<div class="w-full flex flex-col">
+<!-- 10 Responsive Clean Placeholder Rows -->
+<div class="cursor-pointer min-h-[48px] px-4 py-3 flex items-center justify-between bg-surface-container hover:bg-surface-container-high transition-colors" onclick="openModal('Mid Term')">
+<div class="flex items-center gap-3">
+<span class="font-data-mono-sm text-data-mono-sm text-on-surface-variant">#01</span>
+<span class="font-label-md text-label-md text-on-surface">+ Add Stock to Mid Term (3-12 mos)</span>
+</div>
+<span class="material-symbols-outlined text-on-surface-variant text-[20px]">add</span>
+</div>
+<div class="cursor-pointer min-h-[48px] px-4 py-3 flex items-center justify-between bg-surface-container-low hover:bg-surface-container-high transition-colors" onclick="openModal('Mid Term')">
+<div class="flex items-center gap-3">
+<span class="font-data-mono-sm text-data-mono-sm text-on-surface-variant">#02</span>
+<span class="font-label-md text-label-md text-on-surface-variant">+ Add Stock to Mid Term (3-12 mos)</span>
+</div>
+<span class="material-symbols-outlined text-on-surface-variant text-[20px]">add</span>
+</div>
+<div class="cursor-pointer min-h-[48px] px-4 py-3 flex items-center justify-between bg-surface-container hover:bg-surface-container-high transition-colors" onclick="openModal('Mid Term')">
+<div class="flex items-center gap-3">
+<span class="font-data-mono-sm text-data-mono-sm text-on-surface-variant">#03</span>
+<span class="font-label-md text-label-md text-on-surface-variant">+ Add Stock to Mid Term (3-12 mos)</span>
+</div>
+<span class="material-symbols-outlined text-on-surface-variant text-[20px]">add</span>
+</div>
+<div class="cursor-pointer min-h-[48px] px-4 py-3 flex items-center justify-between bg-surface-container-low hover:bg-surface-container-high transition-colors" onclick="openModal('Mid Term')">
+<div class="flex items-center gap-3">
+<span class="font-data-mono-sm text-data-mono-sm text-on-surface-variant">#04</span>
+<span class="font-label-md text-label-md text-on-surface-variant">+ Add Stock to Mid Term (3-12 mos)</span>
+</div>
+<span class="material-symbols-outlined text-on-surface-variant text-[20px]">add</span>
+</div>
+<div class="cursor-pointer min-h-[48px] px-4 py-3 flex items-center justify-between bg-surface-container hover:bg-surface-container-high transition-colors" onclick="openModal('Mid Term')">
+<div class="flex items-center gap-3">
+<span class="font-data-mono-sm text-data-mono-sm text-on-surface-variant">#05</span>
+<span class="font-label-md text-label-md text-on-surface-variant">+ Add Stock to Mid Term (3-12 mos)</span>
+</div>
+<span class="material-symbols-outlined text-on-surface-variant text-[20px]">add</span>
+</div>
+<div class="cursor-pointer min-h-[48px] px-4 py-3 flex items-center justify-between bg-surface-container-low hover:bg-surface-container-high transition-colors" onclick="openModal('Mid Term')">
+<div class="flex items-center gap-3">
+<span class="font-data-mono-sm text-data-mono-sm text-on-surface-variant">#06</span>
+<span class="font-label-md text-label-md text-on-surface-variant">+ Add Stock to Mid Term (3-12 mos)</span>
+</div>
+<span class="material-symbols-outlined text-on-surface-variant text-[20px]">add</span>
+</div>
+<div class="cursor-pointer min-h-[48px] px-4 py-3 flex items-center justify-between bg-surface-container hover:bg-surface-container-high transition-colors" onclick="openModal('Mid Term')">
+<div class="flex items-center gap-3">
+<span class="font-data-mono-sm text-data-mono-sm text-on-surface-variant">#07</span>
+<span class="font-label-md text-label-md text-on-surface-variant">+ Add Stock to Mid Term (3-12 mos)</span>
+</div>
+<span class="material-symbols-outlined text-on-surface-variant text-[20px]">add</span>
+</div>
+<div class="cursor-pointer min-h-[48px] px-4 py-3 flex items-center justify-between bg-surface-container-low hover:bg-surface-container-high transition-colors" onclick="openModal('Mid Term')">
+<div class="flex items-center gap-3">
+<span class="font-data-mono-sm text-data-mono-sm text-on-surface-variant">#08</span>
+<span class="font-label-md text-label-md text-on-surface-variant">+ Add Stock to Mid Term (3-12 mos)</span>
+</div>
+<span class="material-symbols-outlined text-on-surface-variant text-[20px]">add</span>
+</div>
+<div class="cursor-pointer min-h-[48px] px-4 py-3 flex items-center justify-between bg-surface-container hover:bg-surface-container-high transition-colors" onclick="openModal('Mid Term')">
+<div class="flex items-center gap-3">
+<span class="font-data-mono-sm text-data-mono-sm text-on-surface-variant">#09</span>
+<span class="font-label-md text-label-md text-on-surface-variant">+ Add Stock to Mid Term (3-12 mos)</span>
+</div>
+<span class="material-symbols-outlined text-on-surface-variant text-[20px]">add</span>
+</div>
+<div class="cursor-pointer min-h-[48px] px-4 py-3 flex items-center justify-between bg-surface-container-low hover:bg-surface-container-high transition-colors" onclick="openModal('Mid Term')">
+<div class="flex items-center gap-3">
+<span class="font-data-mono-sm text-data-mono-sm text-on-surface-variant">#10</span>
+<span class="font-label-md text-label-md text-on-surface-variant">+ Add Stock to Mid Term (3-12 mos)</span>
+</div>
+<span class="material-symbols-outlined text-on-surface-variant text-[20px]">add</span>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- ACCORDION 3: Short Term (days to 3 months) -->
+<section class="mb-5">
+<div class="rounded-xl overflow-hidden bg-surface-container shadow-md">
+<!-- Header -->
+<button class="w-full min-h-[52px] px-4 py-3 flex items-center justify-between bg-surface-container-high text-left active:bg-surface-bright transition-colors" onclick="toggleAccordion('short-term-content', 'short-term-icon')">
+<div class="flex items-center gap-2.5">
+<span class="material-symbols-outlined text-primary text-[22px] transition-transform duration-200" id="short-term-icon">expand_more</span>
+<div class="flex items-center gap-2">
+<span class="font-headline-sm text-headline-sm text-on-surface font-bold">Short Term</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">(days to 3 mos)</span>
+</div>
+</div>
+<div class="flex items-center gap-2">
+<span class="px-2.5 py-1 rounded-full bg-surface-container-highest text-on-surface-variant font-data-mono-sm text-data-mono-sm font-semibold">0 / 10 Stocks</span>
+</div>
+</button>
+<!-- Content -->
+<div class="w-full" id="short-term-content">
+<!-- Info Guide -->
+<div class="p-3 bg-surface-container-low flex items-center gap-2">
+<span class="material-symbols-outlined text-primary text-[18px]">query_stats</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">No short-term swings added yet. Tap any row to track tactical setups.</span>
+</div>
+<div class="w-full flex flex-col">
+<!-- 10 Responsive Clean Placeholder Rows -->
+<div class="cursor-pointer min-h-[48px] px-4 py-3 flex items-center justify-between bg-surface-container hover:bg-surface-container-high transition-colors" onclick="openModal('Short Term')">
+<div class="flex items-center gap-3">
+<span class="font-data-mono-sm text-data-mono-sm text-on-surface-variant">#01</span>
+<span class="font-label-md text-label-md text-on-surface">+ Add Stock to Short Term (days to 3 mos)</span>
+</div>
+<span class="material-symbols-outlined text-on-surface-variant text-[20px]">add</span>
+</div>
+<div class="cursor-pointer min-h-[48px] px-4 py-3 flex items-center justify-between bg-surface-container-low hover:bg-surface-container-high transition-colors" onclick="openModal('Short Term')">
+<div class="flex items-center gap-3">
+<span class="font-data-mono-sm text-data-mono-sm text-on-surface-variant">#02</span>
+<span class="font-label-md text-label-md text-on-surface-variant">+ Add Stock to Short Term</span>
+</div>
+<span class="material-symbols-outlined text-on-surface-variant text-[20px]">add</span>
+</div>
+<div class="cursor-pointer min-h-[48px] px-4 py-3 flex items-center justify-between bg-surface-container hover:bg-surface-container-high transition-colors" onclick="openModal('Short Term')">
+<div class="flex items-center gap-3">
+<span class="font-data-mono-sm text-data-mono-sm text-on-surface-variant">#03</span>
+<span class="font-label-md text-label-md text-on-surface-variant">+ Add Stock to Short Term</span>
+</div>
+<span class="material-symbols-outlined text-on-surface-variant text-[20px]">add</span>
+</div>
+<div class="cursor-pointer min-h-[48px] px-4 py-3 flex items-center justify-between bg-surface-container-low hover:bg-surface-container-high transition-colors" onclick="openModal('Short Term')">
+<div class="flex items-center gap-3">
+<span class="font-data-mono-sm text-data-mono-sm text-on-surface-variant">#04</span>
+<span class="font-label-md text-label-md text-on-surface-variant">+ Add Stock to Short Term</span>
+</div>
+<span class="material-symbols-outlined text-on-surface-variant text-[20px]">add</span>
+</div>
+<div class="cursor-pointer min-h-[48px] px-4 py-3 flex items-center justify-between bg-surface-container hover:bg-surface-container-high transition-colors" onclick="openModal('Short Term')">
+<div class="flex items-center gap-3">
+<span class="font-data-mono-sm text-data-mono-sm text-on-surface-variant">#05</span>
+<span class="font-label-md text-label-md text-on-surface-variant">+ Add Stock to Short Term</span>
+</div>
+<span class="material-symbols-outlined text-on-surface-variant text-[20px]">add</span>
+</div>
+<div class="cursor-pointer min-h-[48px] px-4 py-3 flex items-center justify-between bg-surface-container-low hover:bg-surface-container-high transition-colors" onclick="openModal('Short Term')">
+<div class="flex items-center gap-3">
+<span class="font-data-mono-sm text-data-mono-sm text-on-surface-variant">#06</span>
+<span class="font-label-md text-label-md text-on-surface-variant">+ Add Stock to Short Term</span>
+</div>
+<span class="material-symbols-outlined text-on-surface-variant text-[20px]">add</span>
+</div>
+<div class="cursor-pointer min-h-[48px] px-4 py-3 flex items-center justify-between bg-surface-container hover:bg-surface-container-high transition-colors" onclick="openModal('Short Term')">
+<div class="flex items-center gap-3">
+<span class="font-data-mono-sm text-data-mono-sm text-on-surface-variant">#07</span>
+<span class="font-label-md text-label-md text-on-surface-variant">+ Add Stock to Short Term</span>
+</div>
+<span class="material-symbols-outlined text-on-surface-variant text-[20px]">add</span>
+</div>
+<div class="cursor-pointer min-h-[48px] px-4 py-3 flex items-center justify-between bg-surface-container-low hover:bg-surface-container-high transition-colors" onclick="openModal('Short Term')">
+<div class="flex items-center gap-3">
+<span class="font-data-mono-sm text-data-mono-sm text-on-surface-variant">#08</span>
+<span class="font-label-md text-label-md text-on-surface-variant">+ Add Stock to Short Term</span>
+</div>
+<span class="material-symbols-outlined text-on-surface-variant text-[20px]">add</span>
+</div>
+<div class="cursor-pointer min-h-[48px] px-4 py-3 flex items-center justify-between bg-surface-container hover:bg-surface-container-high transition-colors" onclick="openModal('Short Term')">
+<div class="flex items-center gap-3">
+<span class="font-data-mono-sm text-data-mono-sm text-on-surface-variant">#09</span>
+<span class="font-label-md text-label-md text-on-surface-variant">+ Add Stock to Short Term</span>
+</div>
+<span class="material-symbols-outlined text-on-surface-variant text-[20px]">add</span>
+</div>
+<div class="cursor-pointer min-h-[48px] px-4 py-3 flex items-center justify-between bg-surface-container-low hover:bg-surface-container-high transition-colors" onclick="openModal('Short Term')">
+<div class="flex items-center gap-3">
+<span class="font-data-mono-sm text-data-mono-sm text-on-surface-variant">#10</span>
+<span class="font-label-md text-label-md text-on-surface-variant">+ Add Stock to Short Term</span>
+</div>
+<span class="material-symbols-outlined text-on-surface-variant text-[20px]">add</span>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- Educational & Risk Disclaimer Card -->
+<footer class="mt-2 mb-6 p-4 rounded-xl bg-surface-container-lowest shadow-sm flex flex-col gap-1.5">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-primary text-[18px]">verified_user</span>
+<span class="font-label-md text-label-md text-on-surface font-semibold">Institutional Trading Notice</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant leading-relaxed">
+      For tracking and education only. Not investment advice. Real-time NSE feed quotes may experience network latency. Always consult SEBI-registered advisors before executing live orders.
+    </p>
+</footer>
+<!-- Interactive Add/Edit Stock Modal (High Precision Bottom Sheet/Dialog) -->
+<div class="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-background/80 backdrop-blur-sm hidden" id="stock-modal">
+<div class="w-full sm:max-w-lg bg-surface-container-high rounded-t-2xl sm:rounded-2xl p-5 shadow-2xl flex flex-col gap-4 max-h-[90vh] overflow-y-auto">
+<!-- Modal Header -->
+<div class="flex items-center justify-between pb-1">
+<div class="flex items-center gap-2">
+<span class="w-2.5 h-2.5 rounded-full bg-primary"></span>
+<h3 class="font-headline-sm text-headline-sm text-on-surface font-bold" id="modal-title">Add Scrip to Watchlist</h3>
+</div>
+<button class="w-8 h-8 rounded-full bg-surface-container-highest flex items-center justify-center text-on-surface-variant hover:text-on-surface" onclick="closeModal()">
+<span class="material-symbols-outlined text-[20px]">close</span>
+</button>
+</div>
+<!-- Scrip Search / Symbol Input -->
+<div class="flex flex-col gap-1.5">
+<label class="font-label-md text-label-md text-on-surface font-semibold">NSE Scrip Symbol</label>
+<div class="relative">
+<input class="w-full h-12 px-3 bg-surface-container-lowest text-on-surface rounded-lg font-data-mono-md text-data-mono-md focus:outline-none focus:ring-1 focus:ring-primary uppercase placeholder:text-on-surface-variant/50" id="symbol-input" placeholder="e.g. SAILIFE, MINDCORP, TATAMOTORS" type="text" value="">
+<span class="absolute right-3 top-3.5 material-symbols-outlined text-primary text-[20px]">search</span>
+</div>
+<div class="flex gap-1.5 flex-wrap pt-1">
+<button class="px-2 py-1 rounded bg-surface-container text-on-surface-variant font-data-mono-sm text-data-mono-sm hover:text-primary" onclick="setSymbol('SAILIFE')" type="button">SAILIFE</button>
+<button class="px-2 py-1 rounded bg-surface-container text-on-surface-variant font-data-mono-sm text-data-mono-sm hover:text-primary" onclick="setSymbol('MINDCORP')" type="button">MINDCORP</button>
+<button class="px-2 py-1 rounded bg-surface-container text-on-surface-variant font-data-mono-sm text-data-mono-sm hover:text-primary" onclick="setSymbol('ETERNAL')" type="button">ETERNAL</button>
+<button class="px-2 py-1 rounded bg-surface-container text-on-surface-variant font-data-mono-sm text-data-mono-sm hover:text-primary" onclick="setSymbol('KFINTECH')" type="button">KFINTECH</button>
+</div>
+</div>
+<!-- Price Input Grid -->
+<div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+<!-- Entry Price -->
+<div class="flex flex-col gap-1">
+<label class="font-label-sm text-label-sm text-on-surface-variant uppercase font-bold">Entry Price (₹)</label>
+<input class="w-full h-11 px-3 bg-surface-container-lowest text-on-surface rounded-lg font-data-mono-md text-data-mono-md focus:outline-none focus:ring-1 focus:ring-primary" id="entry-price" oninput="validatePrices()" placeholder="0.00" type="number">
+</div>
+<!-- Target Price -->
+<div class="flex flex-col gap-1">
+<label class="font-label-sm text-label-sm text-primary uppercase font-bold">Target Price (₹)</label>
+<input class="w-full h-11 px-3 bg-surface-container-lowest text-on-surface rounded-lg font-data-mono-md text-data-mono-md focus:outline-none focus:ring-1 focus:ring-primary" id="target-price" oninput="validatePrices()" placeholder="0.00" type="number">
+</div>
+<!-- Stop Loss -->
+<div class="flex flex-col gap-1">
+<label class="font-label-sm text-label-sm text-error uppercase font-bold">Stop Loss (₹)</label>
+<input class="w-full h-11 px-3 bg-surface-container-lowest text-on-surface rounded-lg font-data-mono-md text-data-mono-md focus:outline-none focus:ring-1 focus:ring-primary" id="sl-price" oninput="validatePrices()" placeholder="0.00" type="number">
+</div>
+</div>
+<!-- Real-time Mathematical Validation Banner -->
+<div class="p-2.5 rounded-lg bg-error-container text-on-error-container font-label-md text-label-md flex items-center gap-2 hidden" id="validation-warning">
+<span class="material-symbols-outlined text-[18px]">warning</span>
+<span>Validation Warning: Stop Loss must be &lt; Entry Price &lt; Target Price.</span>
+</div>
+<!-- Horizon Selector -->
+<div class="flex flex-col gap-1.5">
+<label class="font-label-md text-label-md text-on-surface font-semibold">Execution Time Frame</label>
+<div class="grid grid-cols-3 gap-2">
+<button class="horizon-tab min-h-[44px] px-3 py-2 rounded-lg bg-surface-container text-on-surface-variant font-label-md text-label-md font-semibold text-center" onclick="selectHorizon(this, 'Short Term')" type="button">Short (&lt;3m)</button>
+<button class="horizon-tab min-h-[44px] px-3 py-2 rounded-lg bg-surface-container text-on-surface-variant font-label-md text-label-md font-semibold text-center" onclick="selectHorizon(this, 'Mid Term')" type="button">Mid (3-12m)</button>
+<button class="horizon-tab min-h-[44px] px-3 py-2 rounded-lg bg-primary-container text-on-primary-container font-label-md text-label-md font-bold text-center" onclick="selectHorizon(this, 'Long Term')" type="button">Long (1y+)</button>
+</div>
+</div>
+<!-- Action Buttons -->
+<div class="flex items-center gap-3 pt-2">
+<button class="flex-1 min-h-[44px] rounded-lg bg-surface-container text-on-surface font-label-md text-label-md active:bg-surface-bright" onclick="closeModal()" type="button">Cancel</button>
+<button class="flex-1 min-h-[44px] rounded-lg bg-primary-container text-on-primary-container font-label-md text-label-md font-bold active:opacity-90 shadow-md" id="save-scrip-btn" onclick="saveScrip()" type="button">Commit Scrip</button>
+</div>
+</div>
+</div>
+</div>
+<!-- Vanilla Micro-Interactions Script -->
+<script>
+  function toggleAccordion(contentId, iconId) {
+    const el = document.getElementById(contentId);
+    const icon = document.getElementById(iconId);
+    if (!el || !icon) return;
+    if (el.classList.contains('hidden')) {
+      el.classList.remove('hidden');
+      icon.style.transform = 'rotate(0deg)';
+    } else {
+      el.classList.add('hidden');
+      icon.style.transform = 'rotate(-90deg)';
+    }
+  }
+
+  function openModal(category, symbol, entry, target, sl) {
+    const modal = document.getElementById('stock-modal');
+    const modalTitle = document.getElementById('modal-title');
+    const symInput = document.getElementById('symbol-input');
+    const entryInput = document.getElementById('entry-price');
+    const targetInput = document.getElementById('target-price');
+    const slInput = document.getElementById('sl-price');
+    
+    if (symbol) {
+      modalTitle.innerText = 'Edit ' + symbol + ' (' + category + ')';
+      symInput.value = symbol;
+      entryInput.value = entry || '';
+      targetInput.value = target || '';
+      slInput.value = sl || '';
+    } else {
+      modalTitle.innerText = 'Add Scrip to ' + category;
+      symInput.value = '';
+      entryInput.value = '';
+      targetInput.value = '';
+      slInput.value = '';
+    }
+    validatePrices();
+    modal.classList.remove('hidden');
+  }
+
+  function closeModal() {
+    const modal = document.getElementById('stock-modal');
+    modal.classList.add('hidden');
+  }
+
+  function setSymbol(sym) {
+    document.getElementById('symbol-input').value = sym;
+  }
+
+  function selectHorizon(btn, horizon) {
+    document.querySelectorAll('.horizon-tab').forEach(el => {
+      el.className = 'horizon-tab min-h-[44px] px-3 py-2 rounded-lg bg-surface-container text-on-surface-variant font-label-md text-label-md font-semibold text-center';
+    });
+    btn.className = 'horizon-tab min-h-[44px] px-3 py-2 rounded-lg bg-primary-container text-on-primary-container font-label-md text-label-md font-bold text-center';
+  }
+
+  function validatePrices() {
+    const entry = parseFloat(document.getElementById('entry-price').value);
+    const target = parseFloat(document.getElementById('target-price').value);
+    const sl = parseFloat(document.getElementById('sl-price').value);
+    const warning = document.getElementById('validation-warning');
+    const saveBtn = document.getElementById('save-scrip-btn');
+
+    if (entry && target && sl) {
+      if (sl >= entry || entry >= target) {
+        warning.classList.remove('hidden');
+        saveBtn.disabled = true;
+        saveBtn.classList.add('opacity-50');
+      } else {
+        warning.classList.add('hidden');
+        saveBtn.disabled = false;
+        saveBtn.classList.remove('opacity-50');
+      }
+    } else {
+      warning.classList.add('hidden');
+      saveBtn.disabled = false;
+      saveBtn.classList.remove('opacity-50');
+    }
+  }
+
+  function saveScrip() {
+    const sym = document.getElementById('symbol-input').value.trim();
+    if (!sym) {
+      alert('Please enter a valid NSE scrip symbol');
+      return;
+    }
+    closeModal();
+  }
+
+  // Simulated countdown timer for tick sync
+  let count = 34;
+  setInterval(() => {
+    count = count <= 1 ? 34 : count - 1;
+    const cd = document.getElementById('countdown');
+    if (cd) cd.innerText = count;
+  }, 1000);
+
+  let simActive = true;
+  function toggleSim() {
+    simActive = !simActive;
+    const simText = document.getElementById('sim-text');
+    if (simText) {
+      simText.innerText = simActive ? 'Tick: Active' : 'Tick: Paused';
+    }
+  }
+</script></main><nav class="fixed bottom-0 w-full z-50 pb-safe bg-surface-container-lowest/90 backdrop-blur-xl shadow-[0_-1px_12px_rgba(0,0,0,0.4)]" data-active-classes="text-primary"><div class="flex justify-around items-center h-16 px-space-xs"><a aria-current="page" class="flex flex-col items-center justify-center gap-1 min-w-[64px] min-h-[44px] transition-colors text-primary" data-path="watchlist" href="#"><span class="material-symbols-outlined text-[22px]">candlestick_chart</span><span class="font-label-sm text-label-sm">Watchlist</span></a><a class="flex flex-col items-center justify-center gap-1 min-w-[64px] min-h-[44px] text-on-surface-variant transition-colors hover:text-on-surface" data-path="insights" href="#"><span class="material-symbols-outlined text-[22px]">insights</span><span class="font-label-sm text-label-sm">Insights</span></a><a class="flex flex-col items-center justify-center gap-1 min-w-[64px] min-h-[44px] text-on-surface-variant transition-colors hover:text-on-surface" data-path="community" href="#"><span class="material-symbols-outlined text-[22px]">groups</span><span class="font-label-sm text-label-sm">Community</span></a><button aria-label="Install PWA" class="flex flex-col items-center justify-center gap-1 min-w-[64px] min-h-[44px] text-primary transition-colors hover:text-primary-fixed"><span class="material-symbols-outlined text-[22px]">install_mobile</span><span class="font-label-sm text-label-sm">Install App</span></button></div></nav>
+
+</body></html>
