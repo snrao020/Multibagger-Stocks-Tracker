@@ -40,6 +40,22 @@ npm start
 
 Open [http://localhost:3001](http://localhost:3001). The service worker caches the application shell. Account reads and writes require connectivity. An open watchlist retains the latest available prices in memory when the connection drops. On Android, install from the browser prompt or menu. On iPhone, use Safari’s Share menu and choose Add to Home Screen. Outside localhost, use HTTPS.
 
+## Deploy the frontend on GitHub Pages
+
+1. Copy the contents of this source directory to the repository root. Include the hidden `.github/workflows/deploy-pages.yml` file and keep `package.json` at the root.
+2. In the repository, open **Settings → Pages** and set **Source** to **GitHub Actions**.
+3. Commit to the default branch, or open **Actions → Deploy tracker to GitHub Pages → Run workflow**. When it succeeds, open the URL under **Settings → Pages**.
+
+The workflow builds and publishes `dist`, using the correct URL prefix for your repository. Without a backend, this deployment opens in demo mode with sample prices and keeps edits on the current browser.
+
+For delayed NSE quotes, account sign-in, and database sync on Pages:
+
+1. Deploy the Express API on Render using the steps below. On Render, set `FRONTEND_ORIGIN` to your Pages origin, for example `https://snrao020.github.io` (without the repository path or trailing slash). This permits browser API requests from that origin. Stock access remains scoped to the authenticated account.
+2. In GitHub, add `VITE_API_ORIGIN` as a repository Actions variable with your Render origin, for example `https://your-tracker.onrender.com`. Add `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY` as Actions variables from the same Supabase project used by Render. Keep provider tokens on Render.
+3. Add the complete Pages URL, including the repository path and trailing slash, to Supabase's redirect allowlist. Run the Pages workflow again after updating the variables.
+
+[GitHub Pages publishing source](https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site) · [Vite static deployment](https://vite.dev/guide/static-deploy)
+
 ## Deploy on Render
 
 1. Push this directory to a Git repository with `package.json` at the service root.

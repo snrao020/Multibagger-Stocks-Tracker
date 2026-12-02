@@ -5,6 +5,17 @@ import { getQuotes, symbolPattern } from './priceService.js';
 
 const app = express();
 app.disable('x-powered-by');
+const frontendOrigin = process.env.FRONTEND_ORIGIN;
+app.use('/api', (req, res, next) => {
+  if (!frontendOrigin) return next();
+  res.vary('Origin');
+  if (req.get('Origin') !== frontendOrigin) return next();
+  res.set('Access-Control-Allow-Origin', frontendOrigin);
+  if (req.method !== 'OPTIONS') return next();
+  res.set('Access-Control-Allow-Methods', 'GET, PUT, DELETE, OPTIONS');
+  res.set('Access-Control-Allow-Headers', 'Authorization, Content-Type');
+  res.sendStatus(204);
+});
 app.use('/api', express.json({ limit: '8kb' }), (req, res, next) => {
   res.set('Cache-Control', 'no-store');
   next();

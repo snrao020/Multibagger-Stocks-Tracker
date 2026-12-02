@@ -11,7 +11,10 @@ import './style.css';
 
 const url = import.meta.env.VITE_SUPABASE_URL;
 const key = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY;
-const auth = url && key ? createClient(url, key) : null;
+const appBase = new URL(import.meta.env.BASE_URL, location.origin);
+const apiOrigin = (import.meta.env.VITE_API_ORIGIN || '').replace(/\/$/, '');
+const apiEnabled = import.meta.env.VITE_STATIC_HOST !== 'true' || Boolean(apiOrigin);
+const auth = apiEnabled && url && key ? createClient(url, key) : null;
 const rupees = new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR' });
 const timestamp = new Intl.DateTimeFormat('en-IN', {
   timeZone: 'Asia/Kolkata', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit',
@@ -30,7 +33,7 @@ function write(key, data) {
   catch { /* Storage may be unavailable in private browsing. */ }
 }
 async function api(path, token, options = {}) {
-  const response = await fetch('/api' + path, {
+  const response = await fetch(apiOrigin + '/api' + path, {
     ...options,
     headers: {
       ...(token ? { Authorization: 'Bearer ' + token } : {}),
@@ -82,7 +85,7 @@ function EditDialog({ selection, onClose, onSave, onDelete }) {
   useEffect(() => {
     const query = symbol.trim();
     setSuggestions([]);
-    if (query.length < 2) return;
+    if (!apiEnabled || query.length < 2) return;
     const controller = new AbortController();
     const timer = setTimeout(() => {
       api('/symbols?q=' + encodeURIComponent(query), null, { signal: controller.signal })
@@ -160,7 +163,7 @@ function SignIn({ onClose }) {
     setError(false);
     setMessage('');
     try {
-      const redirect = location.origin + '/';
+      const redirect = appBase.href;
       const result = email
         ? await auth.auth.signInWithOtp({ email, options: { emailRedirectTo: redirect } })
         : await auth.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: redirect } });
@@ -181,7 +184,7 @@ function SignIn({ onClose }) {
       <button className="button primary full" disabled={busy}>Email me a sign-in link</button>
       <button className="button full" type="button" disabled={busy} onClick={() => signIn()}>Continue with Google</button>
       {message && <p role={error ? 'alert' : 'status'} className={'notice ' + (error ? 'error' : '')}>{message}</p>}
-    </form> : <p className="notice">Connect Supabase using the README to enable email and Google sign-in.</p>}
+    </form> : <p className="notice">Connect the API and Supabase using the README to enable email and Google sign-in.</p>}
   </Dialog>;
 }
 
@@ -258,7 +261,7 @@ function App() {
   const latest = updates.at(-1);
   const open = quotes?.marketOpen;
   const label = !online ? 'Offline' : open === true ? 'Market hours' : open === false ? 'Market closed' : 'NSE India';
-  const dataLabel = !online ? 'Showing available cached prices' : quoteError ?
+  const dataLabel = !apiEnabled ? 'Sample prices · demo mode' : !online ? 'Showing available cached prices' : quoteError ?
     (latest ? 'Quote feed unavailable · showing cached prices' : 'Quote feed unavailable') :
     open === false && latest ? 'Last available close' : quotes?.provider || 'Delayed market data';
 
@@ -306,7 +309,7 @@ function App() {
   }, [account, revision, session === undefined]);
 
   useEffect(() => {
-    if (!online) { setRefreshing(false); return; }
+    if (!apiEnabled || !online) { setRefreshing(false); return; }
     let timer;
     const controller = new AbortController();
     async function update() {
@@ -375,7 +378,7 @@ function App() {
   return <>
     <header className="topbar">
       <div className="shell top-inner">
-        <a className="identity" href="/" aria-label="Multibagger Stocks Tracker home">
+        <a className="identity" href={appBase.href} aria-label="Multibagger Stocks Tracker home">
           <span className="brand-mark"><TrendingUp size={24} /></span>
           <span className="brand-copy"><strong><span>Multibagger</span> Stocks Tracker</strong><small>Trade together, achieve together</small></span>
         </a>
@@ -399,7 +402,7 @@ function App() {
       </section>
 
       <div className="summary" aria-label="Watchlist overview">
-        <div className="metric"><span className="metric-icon green"><BarChart3 size={19} /></span>
+        <div className="metric"><span className="metric-icon violet"><BarChart3 size={19} /></span>
           <div><span>Tracked stocks</span><strong>{loading ? '—' : visible.length}<small> / 30</small></strong></div>
         </div>
         <div className="metric"><span className="metric-icon amber"><Clock3 size={19} /></span>
@@ -413,7 +416,7 @@ function App() {
       <div className="watch-heading">
         <div><h2>My Watchlist</h2><p><LockKeyhole size={13} /> {isDemo ? 'Demo watchlist · saved on this device' : 'Private watchlist'}</p></div>
         <div className="watch-actions">
-          <button className="icon-button refresh" title="Refresh quotes" aria-label="Refresh quotes" disabled={!online || refreshing}
+          <button className="icon-button refresh" title="Refresh quotes" aria-label="Refresh quotes" disabled={!apiEnabled || !online || refreshing}
             onClick={() => setQuoteRevision(value => value + 1)}><RefreshCw size={17} className={refreshing ? 'spin' : ''} /></button>
           <button className="button primary" disabled={loading || !!stockError || visible.length === 30 || (!!account && !online)}
             onClick={firstEmpty}><Plus size={19} /> Add stock</button>
@@ -442,5 +445,5 @@ function App() {
 
 createRoot(document.getElementById('root')).render(<App />);
 if (import.meta.env.PROD && 'serviceWorker' in navigator) {
-  navigator.serviceWorker.register('/sw.js').catch(error => console.warn('Offline setup unavailable', error));
+  navigator.serviceWorker.register(new URL('sw.js', appBase)).catch(error => console.warn('Offline setup unavailable', error));
 }

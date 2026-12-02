@@ -1,5 +1,5 @@
 export const horizons = [
-  { id: 'long', title: 'Long Term', span: '1+ years', frame: '2 years', color: 'green' },
+  { id: 'long', title: 'Long Term', span: '1+ years', frame: '2 years', color: 'violet' },
   { id: 'mid', title: 'Mid Term', span: '3–12 months', frame: '6 months', color: 'amber' },
   { id: 'short', title: 'Short Term', span: 'Days to 3 months', frame: '1 month', color: 'blue' },
 ];
