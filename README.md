@@ -51,7 +51,7 @@ The workflow builds and publishes `dist`, using the correct URL prefix for your 
 For delayed NSE quotes, account sign-in, and database sync on Pages:
 
 1. Deploy the Express API on Render using the steps below. On Render, set `FRONTEND_ORIGIN` to your Pages origin, for example `https://snrao020.github.io` (without the repository path or trailing slash). This permits browser API requests from that origin. Stock access remains scoped to the authenticated account.
-2. In GitHub, add `VITE_API_ORIGIN` as a repository Actions variable with your Render origin, for example `https://your-tracker.onrender.com`. Add `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY` as Actions variables from the same Supabase project used by Render. Keep provider tokens on Render.
+2. In GitHub, add `VITE_API_ORIGIN` as a repository Actions variable with your Render origin, for example `https://your-tracker.onrender.com`. For optional account features, add `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY` as Actions variables from the same Supabase project used by Render. Keep provider tokens on Render.
 3. Add the complete Pages URL, including the repository path and trailing slash, to Supabase's redirect allowlist. Run the Pages workflow again after updating the variables.
 
 [GitHub Pages publishing source](https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site) · [Vite static deployment](https://vite.dev/guide/static-deploy)
@@ -66,9 +66,9 @@ For delayed NSE quotes, account sign-in, and database sync on Pages:
 
 ## Market data and provider configuration
 
-LTP means last traded price. The browser checks for quotes every 45 seconds. The API uses a single Yahoo Finance Spark request for uncached NSE symbols, with the `.NS` suffix. The in-process quote cache lasts 45 seconds in market hours and up to four minutes when closed. The server refreshes on the next request when market status changes. Last updated reflects the provider's latest quote timestamp in IST. The status uses 09:15–15:30 IST on weekdays. Set `NSE_HOLIDAYS` to a comma-separated list of exchange closure dates in `YYYY-MM-DD` format and update it as the exchange schedule changes.
+LTP means last traded price. The browser checks for quotes every 45 seconds. The API defaults to the [official NSE cash-market MCP feed](https://www.nseindia.in/nse-mcp), which NSE describes as delayed by about 1–3 minutes. The browser requests all watchlist symbols together; the server caches quotes and calls the NSE exact-symbol tool with bounded concurrency. Set `QUOTE_SOURCE=yahoo` to use Yahoo Finance Spark as a delayed fallback. The in-process quote cache lasts 45 seconds in market hours and up to four minutes when closed. The server refreshes on the next request when market status changes. Last updated reflects the provider's latest quote timestamp in IST. The status uses 09:15–15:30 IST on weekdays. Set `NSE_HOLIDAYS` to a comma-separated list of exchange closure dates in `YYYY-MM-DD` format and update it as the exchange schedule changes.
 
-Yahoo is a best-effort delayed source. If it fails, the app labels cached quotes when available. The market-close display shows the latest available regular-session price from the provider.
+If the feed fails, the app labels cached quotes when available. The default NSE feed is intended for informational and educational use. Verify display permissions before wider distribution. The market-close display shows the latest available regular-session price from the provider.
 
 To switch feeds, implement a batch adapter in `server/priceService.js`, or set `QUOTE_PROVIDER_URL` and optionally `QUOTE_PROVIDER_TOKEN` for a server-side gateway. The gateway receives `GET ?symbols=RELIANCE,TCS` and should return the normalized shape below. Send the last completed regular-session price after close, and use the prior session's close as the reference for day change. For Zerodha, Angel One, or Upstox, keep provider sign-in, instrument-token mapping, and credential rotation inside your adapter or gateway.
 

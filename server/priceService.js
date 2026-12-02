@@ -1,3 +1,5 @@
+import { nseQuotes } from './nseQuotes.js';
+
 const ttl = 45_000;
 const cache = new Map();
 const inFlight = new Map();
@@ -57,7 +59,9 @@ async function yahooBatch(symbols) {
 }
 
 async function providerBatch(symbols) {
-  if (!process.env.QUOTE_PROVIDER_URL) return yahooBatch(symbols);
+  if (!process.env.QUOTE_PROVIDER_URL) {
+    return process.env.QUOTE_SOURCE === 'yahoo' ? yahooBatch(symbols) : nseQuotes(symbols);
+  }
   const url = new URL(process.env.QUOTE_PROVIDER_URL);
   url.searchParams.set('symbols', symbols.join(','));
   const token = process.env.QUOTE_PROVIDER_TOKEN;
@@ -110,7 +114,8 @@ export async function getQuotes(symbols) {
   await Promise.all(pending);
   return {
     marketOpen: open,
-    provider: process.env.QUOTE_PROVIDER_URL ? 'Configured provider' : 'Yahoo Finance · delayed',
+    provider: process.env.QUOTE_PROVIDER_URL ? 'Configured provider' : process.env.QUOTE_SOURCE === 'yahoo'
+      ? 'Yahoo Finance · delayed' : 'NSE official · delayed 1–3 min',
     incomplete: requested.some(symbol => !cache.get(symbol)?.quote || cache.get(symbol)?.stale),
     quotes: requested.flatMap(symbol => {
       const item = cache.get(symbol);
