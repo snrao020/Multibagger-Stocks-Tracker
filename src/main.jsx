@@ -3,8 +3,8 @@ import { createRoot } from 'react-dom/client';
 import { createClient } from '@supabase/supabase-js';
 import {
   Activity, ArrowDown, ArrowRight, ArrowUp, ArrowUpRight, BarChart3, CandlestickChart,
-  ChevronDown, CircleHelp, Clock3, Layers3, LockKeyhole, LogIn, Plus, Pencil,
-  Radio, RefreshCw, ShieldCheck, Target, TrendingUp, Upload, X, Zap,
+  ChevronDown, CircleHelp, Layers3, LockKeyhole, LogIn, Plus, Pencil,
+  ShieldCheck, Target, TrendingUp, Upload, X, Zap,
 } from 'lucide-react';
 import { companies, horizons, removeLegacySamples } from './data';
 import { cleanStock, planImport, slots } from '../shared/watchlist';
@@ -17,9 +17,6 @@ const apiOrigin = (import.meta.env.VITE_API_ORIGIN || '').replace(/\/$/, '');
 const apiEnabled = import.meta.env.VITE_STATIC_HOST !== 'true' || Boolean(apiOrigin);
 const auth = apiEnabled && url && key ? createClient(url, key) : null;
 const rupees = new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR' });
-const timestamp = new Intl.DateTimeFormat('en-IN', {
-  timeZone: 'Asia/Kolkata', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit',
-});
 const tableColumns = [
   ['Stock Name', 'Stock'], ['LTP', 'LTP'], ['Entry Price', 'Entry'],
   ['Target', 'Target'], ['Stop Loss', 'Stop Loss'],
@@ -265,9 +262,7 @@ function App() {
   const [stockError, setStockError] = useState('');
   const [quotes, setQuotes] = useState(null);
   const [quoteError, setQuoteError] = useState(false);
-  const [refreshing, setRefreshing] = useState(false);
   const [revision, setRevision] = useState(0);
-  const [quoteRevision, setQuoteRevision] = useState(0);
   const [install, setInstall] = useState(null);
   const [importing, setImporting] = useState(false);
   const [importStatus, setImportStatus] = useState(null);
@@ -331,11 +326,10 @@ function App() {
   }, [account, revision, session === undefined]);
 
   useEffect(() => {
-    if (!apiEnabled || !online) { setRefreshing(false); return; }
+    if (!apiEnabled || !online) return;
     let timer;
     const controller = new AbortController();
     async function update() {
-      setRefreshing(true);
       const delay = 45_000;
       try {
         const data = await api('/quotes?symbols=' + encodeURIComponent(symbolString), null, { signal: controller.signal });
@@ -351,29 +345,18 @@ function App() {
         if (!controller.signal.aborted) setQuoteError(true);
       } finally {
         if (!controller.signal.aborted) {
-          setRefreshing(false);
           timer = setTimeout(update, delay);
         }
       }
     }
     update();
     return () => { controller.abort(); clearTimeout(timer); };
-  }, [symbolString, online, quoteRevision]);
+  }, [symbolString, online]);
 
   function toggle(id) {
     const next = { ...expanded, [id]: expanded[id] !== true };
     setExpanded(next);
     write(openKey, next);
-  }
-  function firstEmpty() {
-    for (const horizon of horizons) {
-      const position = slots.find(slot => !stocks.some(row => row.section === horizon.id && row.row_position === slot));
-      if (position) {
-        if (expanded[horizon.id] !== true) toggle(horizon.id);
-        setSelection({ horizon, position });
-        return;
-      }
-    }
   }
   async function importStocks(event) {
     const file = event.target.files?.[0];
@@ -444,35 +427,19 @@ function App() {
         <div className="exchange"><BarChart3 size={14} /> NSE <span>·</span> INR</div>
       </section>
 
-      <div className="summary" aria-label="Watchlist overview">
-        <div className="metric"><span className="metric-icon violet"><BarChart3 size={19} /></span>
-          <div><span>Tracked stocks</span><strong>{loading ? '—' : visible.length}<small> / 30</small></strong></div>
+      <section className="watch-heading" aria-labelledby="watchlist-heading">
+        <div>
+          <h2 id="watchlist-heading">My Watchlist</h2>
+          <p><LockKeyhole size={13} /> {isLocal ? 'Saved on this device' : 'Private watchlist'}</p>
         </div>
-        <div className="metric"><span className="metric-icon amber"><Clock3 size={19} /></span>
-          <div><span>Market status</span><strong className="metric-text">{label}</strong></div>
+        <div className="tracked-count">
+          <span>Tracked stocks</span>
+          <strong>{loading ? '—' : visible.length}<small> / 30</small></strong>
         </div>
-        <div className="metric metric-update"><span className="metric-icon blue"><Radio size={19} /></span>
-          <div><span>Last updated</span><strong className="metric-text">{latest ? timestamp.format(new Date(latest)) + ' IST' : '—'}</strong></div>
-        </div>
-      </div>
-
-      <div className="watch-heading">
-        <div><h2>My Watchlist</h2><p><LockKeyhole size={13} /> {isLocal ? 'Saved on this device' : 'Private watchlist'}</p></div>
-        <div className="watch-actions">
-          <input type="file" accept=".json,application/json" ref={importInput} onChange={importStocks} hidden />
-          <button className="icon-button" aria-label="Import watchlist" title="Import watchlist"
-            disabled={loading || importing || !!stockError || (!!account && !online)}
-            onClick={() => importInput.current.click()}><Upload size={17} /></button>
-          <button className="icon-button refresh" title="Refresh quotes" aria-label="Refresh quotes" disabled={!apiEnabled || !online || refreshing}
-            onClick={() => setQuoteRevision(value => value + 1)}><RefreshCw size={17} className={refreshing ? 'spin' : ''} /></button>
-          <button className="button primary" disabled={loading || importing || !!stockError || visible.length === 30 || (!!account && !online)}
-            onClick={firstEmpty}><Plus size={19} /> Add stock</button>
-        </div>
-      </div>
-      <div className="feed-status" role="status"><span><i className={open && online && !quoteError ? 'live-dot' : ''} />{dataLabel}</span>
+      </section>
+      <div className="feed-status" role="status"><span><i className={open && online && !quoteError ? 'live-dot' : ''} />{label} · {dataLabel}</span>
         <span className="feed-currency">Prices in INR</span></div>
       {stockError && <p className="notice error" role="alert">{stockError} <button onClick={() => setRevision(value => value + 1)}>Retry <ArrowRight size={13} /></button></p>}
-      {importStatus && <p className={'notice ' + (importStatus.error ? 'error' : '')} role={importStatus.error ? 'alert' : 'status'}>{importStatus.message}</p>}
       <div className="horizons">
         {horizons.map(horizon => <Horizon key={horizon.id} horizon={horizon}
           rows={visible.filter(row => row.section === horizon.id)} quotes={displayQuotes} expanded={expanded[horizon.id] === true}
@@ -484,6 +451,12 @@ function App() {
         {install ? <button className="button install" onClick={async () => { await install.prompt(); setInstall(null); }}>
           Install app <ArrowUpRight size={15} /></button> :
           <span><CircleHelp size={15} /> Add to Home Screen from your browser</span>}
+        <input type="file" accept=".json,application/json" ref={importInput} onChange={importStocks} hidden />
+        <button type="button" className="footer-import"
+          disabled={loading || importing || !!stockError || (!!account && !online)}
+          onClick={() => importInput.current.click()}><Upload size={14} /> Import watchlist</button>
+        {importStatus && <p className={'notice ' + (importStatus.error ? 'error' : '')}
+          role={importStatus.error ? 'alert' : 'status'}>{importStatus.message}</p>}
       </footer>
     </main>
     {selection && <EditDialog selection={selection} onClose={() => setSelection(null)} onSave={save} onDelete={remove} />}

@@ -87,7 +87,7 @@ To switch feeds, implement a batch adapter in `server/priceService.js`, or set `
 
 ## Import a watchlist
 
-Use the upload icon beside **My Watchlist** and select a watchlist JSON file. Keep files containing your stock levels outside your public repository. When signed out, imports are stored in the current browser. When signed in, imports are stored in your Supabase account. Import fills open slots in each section, skips symbols already present in the same section, and preserves existing entries.
+Use **Import watchlist** at the bottom of the page and select a watchlist JSON file. Keep files containing your stock levels outside your public repository. When signed out, imports are stored in the current browser. When signed in, imports are stored in your Supabase account. Import fills open slots in each section, skips symbols already present in the same section, and preserves existing entries.
 
 Each entry includes the normal PUT fields plus `section`, with optional `entry_note` and `extra_targets`. A missing stop loss may be entered as `null`. For a buy range, the numeric entry is a calculation reference and the range is recorded in the buy note.
 
