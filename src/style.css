@@ -145,8 +145,9 @@ dialog input { width: 100%; min-height: 44px; border-radius: 8px; border: 1px so
 @media (max-width: 599px) {
   .table-scroll { overflow-x: hidden; }
   th, td { padding: 5px 3px; }
-  th:last-child, td:last-child { padding-right: 6px; }
+  td:last-child { padding-right: 6px; }
   thead th { height: 31px; font-size: 9px; letter-spacing: 0; white-space: nowrap; }
+  thead th:last-child { font-size: 8.5px; }
   .column-full { display: none; }
   .column-compact { display: inline; }
   th:first-child { position: static; width: 25%; }
