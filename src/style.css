@@ -40,7 +40,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, .table-scroll:focus-
 .primary:hover:not(:disabled) { background: #ffdc91; border-color: #ffe7b1; }
 .main { padding-top: 20px; }
 .hero { position: relative; isolation: isolate; overflow: hidden; border-radius: 17px; border: 1px solid #353541; background: #121319; min-height: 246px; box-shadow: 0 18px 48px #0008, inset 0 1px #ffffff12; display: flex; align-items: center; }
-.hero-art { position: absolute; z-index: -1; inset: 0; background: linear-gradient(90deg,#08090c 0%,#08090cf0 29%,#10101870 58%,#0a0c1412), linear-gradient(0deg,#08090ddb,transparent 70%), url('/market.jpg') center 50% / cover; animation: appear .7s ease-out both; }
+.hero-art { position: absolute; z-index: -1; inset: 0; background: linear-gradient(90deg,#08090cf7 0%,#08090cdb 32%,#08090c55 73%), linear-gradient(0deg,#08090ccf 0%,transparent 72%), url('/market-desk.jpg') 47% 44% / cover; animation: appear .7s ease-out both; }
 @keyframes appear { from { opacity: 0; } to { opacity: 1; } }
 .hero-content { padding: 26px 21px 34px; }
 .hero::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(135deg, #f3c76a14, transparent 36%); border-radius: inherit; }
@@ -187,7 +187,7 @@ dialog input { width: 100%; min-height: 44px; border-radius: 8px; border: 1px so
   .top-inner { min-height: 74px; }
   .hero { min-height: 314px; }
   .hero-content { padding-left: 50px; }
-  .hero-art { background-position: center, center, center 47%; }
+  .hero-art { background-position: center, center, center 38%; }
   .horizon-heading { padding-inline: 18px; }
   th:first-child { width: 24%; }
   th, td { padding-inline: 18px; }
