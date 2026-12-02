@@ -485,7 +485,7 @@ function App() {
       <div className="horizons">
         {horizons.map(horizon => {
           const rows = visible.filter(row => row.section === horizon.id);
-          const defaultOpen = isLocal && rows.length > 0;
+          const defaultOpen = isLocal && horizon.id !== 'mid' && rows.length > 0;
           return <Horizon key={horizon.id} horizon={horizon}
             rows={rows} quotes={displayQuotes} expanded={expanded[horizon.id] ?? defaultOpen}
             onToggle={() => toggle(horizon.id, defaultOpen)} onSelect={setSelection} loading={loading}
