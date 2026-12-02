@@ -22,7 +22,7 @@ const timestamp = new Intl.DateTimeFormat('en-IN', {
 });
 const tableColumns = [
   ['Stock Name', 'Stock'], ['LTP', 'LTP'], ['Entry Price', 'Entry'],
-  ['Target', 'Target'], ['Stop Loss', 'Stop'],
+  ['Target', 'Target'], ['Stop Loss', 'Stop Loss'],
 ];
 const iconByHorizon = { long: Layers3, mid: Target, short: Zap };
 const localKey = 'multibagger:watchlist';
@@ -52,6 +52,14 @@ async function api(path, token, options = {}) {
   const data = await response.json();
   if (!response.ok) throw new Error(data.error || 'The request failed.');
   return data;
+}
+
+function PriceAmount({ value }) {
+  const parts = rupees.formatToParts(value);
+  return <strong className="price-amount" aria-label={rupees.format(value)}>
+    {parts.map((part, index) => part.type === 'currency'
+      ? <span className="price-currency" key={index}>{part.value}</span> : part.value)}
+  </strong>;
 }
 
 function Percent({ value, arrows = false }) {
@@ -225,15 +233,17 @@ function Horizon({ horizon, rows, quotes, expanded, onToggle, onSelect, loading,
                   aria-label={row ? 'Edit ' + row.symbol : 'Add stock in slot ' + position}>
                   {loading ? <span className="skeleton" /> : row ? <>
                     <span className="ticker-icon"><CandlestickChart size={16} /></span>
-                    <span className="ticker-label"><strong>{row.symbol}</strong><small>{companies[row.symbol] || 'NSE equity'}</small></span>
+                    <span className="ticker-label"><strong>{row.symbol}</strong><small>{companies[row.symbol] || 'NSE equity'}</small>
+                      {(row.entry_note || row.extra_targets?.length > 0) && <small className="mobile-level-hint">View levels</small>}
+                    </span>
                     <Pencil className="row-pencil" size={14} />
                   </> : <><span className="slot-icon"><Plus size={16} /></span><span>Add stock</span></>}
                 </button></th>
-                <td>{price ? <><strong>{rupees.format(price)}</strong><Percent value={change(price, quote.previousClose)} arrows />
+                <td>{price ? <><PriceAmount value={price} /><Percent value={change(price, quote.previousClose)} arrows />
                   {quote.stale && <small className="muted">Cached</small>}</> : <span className="dash">—</span>}</td>
-                <td>{row ? <><strong>{rupees.format(row.entry_price)}</strong><Percent value={change(price, row.entry_price)} />{row.entry_note && <small className="muted level-note">{row.entry_note}</small>}</> : <span className="dash">—</span>}</td>
-                <td>{row ? <><strong>{rupees.format(row.target)}</strong><Percent value={change(Number(row.target), row.entry_price)} />{Boolean(row.extra_targets?.length) && <small className="muted level-note">{row.extra_targets.map(amount => rupees.format(amount)).join(' · ')}</small>}</> : <span className="dash">—</span>}</td>
-                <td>{row?.stop_loss != null ? <><strong>{rupees.format(row.stop_loss)}</strong><Percent value={change(Number(row.stop_loss), row.entry_price)} /></> : <span className="dash">—</span>}</td>
+                <td>{row ? <><PriceAmount value={row.entry_price} /><Percent value={change(price, row.entry_price)} />{row.entry_note && <small className="muted level-note">{row.entry_note}</small>}</> : <span className="dash">—</span>}</td>
+                <td>{row ? <><PriceAmount value={row.target} /><Percent value={change(Number(row.target), row.entry_price)} />{Boolean(row.extra_targets?.length) && <small className="muted level-note">{row.extra_targets.map(amount => rupees.format(amount)).join(' · ')}</small>}</> : <span className="dash">—</span>}</td>
+                <td>{row?.stop_loss != null ? <><PriceAmount value={row.stop_loss} /><Percent value={change(Number(row.stop_loss), row.entry_price)} /></> : <span className="dash">—</span>}</td>
               </tr>;
             })}</tbody>
           </table>

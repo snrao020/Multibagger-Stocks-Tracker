@@ -91,12 +91,12 @@ i.live-dot { background: #6be3a2; box-shadow: 0 0 0 3px #60da9121; }
 .accordion-inner { overflow: hidden; min-height: 0; }
 .table-scroll { overflow: auto; max-height: 395px; scrollbar-color: #424958 #111318; border-top: 1px solid var(--line); }
 .table-scroll:focus-visible { outline-offset: -3px; }
-table { border-spacing: 0; table-layout: fixed; border-collapse: separate; width: 100%; min-width: 680px; text-align: left; font-size: 14px; }
+table { border-spacing: 0; table-layout: fixed; border-collapse: separate; width: 100%; text-align: left; font-size: 14px; }
 th, td { border-bottom: 1px solid #252a34; padding: 7px 10px; }
 thead th { position: sticky; top: 0; z-index: 2; background: #1a1d25; color: #b8c0d0; font-weight: 700; text-transform: uppercase; font-size: 10px; letter-spacing: .09em; height: 36px; }
 th:first-child { position: sticky; left: 0; z-index: 1; width: 157px; border-right: 1px solid #2c313d; background: #111318; }
 thead th:first-child { z-index: 3; background: #1a1d25; }
-.column-compact { display: none; }
+.column-compact, .ticker-label .mobile-level-hint { display: none; }
 tbody th { padding: 0; }
 tbody td { overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
 tbody td strong { display: block; letter-spacing: .012em; font-weight: 650; font-size: 13px; }
@@ -143,25 +143,27 @@ dialog input { width: 100%; min-height: 44px; border-radius: 8px; border: 1px so
 .full { width: 100%; }
 
 @media (max-width: 599px) {
-  .table-scroll { overflow-x: clip; }
-  table { min-width: 0; }
-  th, td { padding: 6px 3px; }
-  thead th { font-size: 9px; letter-spacing: .025em; }
+  .table-scroll { overflow-x: hidden; }
+  th, td { padding: 5px 3px; }
+  th:last-child, td:last-child { padding-right: 6px; }
+  thead th { height: 31px; font-size: 9px; letter-spacing: 0; white-space: nowrap; }
   .column-full { display: none; }
   .column-compact { display: inline; }
-  th:first-child { position: static; width: 24%; }
-  th:nth-child(2), th:nth-child(3) { width: 20%; }
-  th:nth-child(4), th:nth-child(5) { width: 18%; }
+  th:first-child { position: static; width: 25%; }
+  th:nth-child(2), th:nth-child(3), th:nth-child(4) { width: 19%; }
+  th:nth-child(5) { width: 18%; }
   thead th:first-child { position: sticky; }
   thead th:not(:first-child), tbody td { text-align: right; }
   thead th:first-child { padding-left: 7px; }
-  tbody td strong { font-size: clamp(10px, 2.9vw, 13px); letter-spacing: 0; overflow-wrap: anywhere; }
+  .price-amount { font-size: clamp(11px, 3vw, 13px); letter-spacing: -.015em; overflow-wrap: anywhere; }
+  .price-currency, tbody td .level-note { display: none; }
   tbody td small { justify-content: flex-end; font-size: clamp(8px, 2.6vw, 11px); line-height: 1.2; }
   tbody td small svg { display: none; }
   .row-button { min-height: 46px; padding: 5px 5px 5px 7px; gap: 3px; font-size: clamp(10px, 2.9vw, 13px); }
-  .row-button.filled { min-height: 50px; }
+  .row-button.filled { min-height: 44px; }
   .ticker-label strong { overflow: visible; white-space: normal; overflow-wrap: anywhere; }
   .ticker-icon, .ticker-label small, .row-pencil { display: none; }
+  .ticker-label .mobile-level-hint { display: block; font-size: 9px; }
   .slot-icon { flex-basis: 14px; width: 14px; height: 16px; border: none; }
   .slot-icon svg { width: 12px; }
 }
