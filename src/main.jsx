@@ -366,18 +366,26 @@ function App() {
     setExpanded(current => ({ ...current, [id]: !current[id] }));
   }
   useEffect(() => {
-    const prefix = '#restore-watchlist=';
-    if (!location.hash.startsWith(prefix)) return;
-    const encoded = location.hash.slice(prefix.length);
-    history.replaceState(history.state, '', location.pathname + location.search);
-    try {
-      if (encoded.length > 32_000) throw new Error();
-      const rows = JSON.parse(decodeURIComponent(encoded));
-      planImport(rows, []);
-      setRestoreRows(rows);
-    } catch {
-      setImportStatus({ message: 'This watchlist restore link is invalid.', error: true });
+    function readRestoreLink() {
+      const prefix = '#restore-watchlist=';
+      if (!location.hash.startsWith(prefix)) return;
+      const encoded = location.hash.slice(prefix.length);
+      history.replaceState(history.state, '', location.pathname + location.search);
+      try {
+        if (encoded.length > 32_000) throw new Error();
+        const rows = JSON.parse(decodeURIComponent(encoded));
+        planImport(rows, []);
+        setImportStatus(null);
+        setRestoreRows(rows);
+      } catch {
+        setRestoreRows(null);
+        setImportStatus({ message: 'This watchlist restore link is invalid.', error: true });
+      }
     }
+
+    readRestoreLink();
+    window.addEventListener('hashchange', readRestoreLink);
+    return () => window.removeEventListener('hashchange', readRestoreLink);
   }, []);
 
   async function importStocks(readRows) {
