@@ -29,7 +29,6 @@ const tableColumns = [
 const iconByHorizon = { long: Layers3, mid: Target, short: Zap };
 const localKey = 'multibagger:watchlist';
 const legacyLocalKey = 'multibagger:demo';
-const openKey = 'multibagger:expanded:v2';
 
 function read(key, fallback) {
   try { return JSON.parse(localStorage.getItem(key)) ?? fallback; }
@@ -217,6 +216,7 @@ function Horizon({ horizon, rows, quotes, expanded, onToggle, onSelect, loading,
     </button></h3>
     <div id={'table-' + horizon.id} className="accordion" inert={!expanded} aria-hidden={!expanded}>
       <div className="accordion-inner">
+        <p className="table-swipe-hint" aria-hidden="true">Swipe left for more columns <ArrowRight size={12} /></p>
         <div className="table-scroll" tabIndex={0} role="region" aria-label={horizon.title + ' stock table'}>
           <table>
             <thead><tr>{tableColumns.map(([label, compact]) =>
@@ -243,7 +243,10 @@ function Horizon({ horizon, rows, quotes, expanded, onToggle, onSelect, loading,
                 </button></th>
                 <td>{price ? <><PriceAmount value={price} /><Percent value={change(price, quote.previousClose)} arrows />
                   {quote.stale && <small className="muted">Cached</small>}</> : <span className="dash">—</span>}</td>
-                <td>{row ? <><PriceAmount value={row.entry_price} /><Percent value={change(price, row.entry_price)} />{row.entry_note && <small className="muted level-note">{row.entry_note}</small>}</> : <span className="dash">—</span>}</td>
+                <td>{row ? <>
+                  <span className="entry-range">{row.entry_note || rupees.format(row.entry_price)}</span>
+                  <Percent value={change(price, row.entry_price)} />
+                </> : <span className="dash">—</span>}</td>
                 <td>{row ? <><PriceAmount value={row.target} /><Percent value={change(Number(row.target), row.entry_price)} />{Boolean(row.extra_targets?.length) && <small className="muted level-note">{row.extra_targets.map(amount => rupees.format(amount)).join(' · ')}</small>}</> : <span className="dash">—</span>}</td>
                 <td>{row?.stop_loss != null ? <><PriceAmount value={row.stop_loss} /><Percent value={change(Number(row.stop_loss), row.entry_price)} /></> : <span className="dash">—</span>}</td>
               </tr>;
@@ -259,7 +262,7 @@ function App() {
   const [session, setSession] = useState(undefined);
   const [stocks, setStocks] = useState(readLocalStocks);
   const [stocksFor, setStocksFor] = useState(undefined);
-  const [expanded, setExpanded] = useState(() => read(openKey, {}));
+  const [expanded, setExpanded] = useState({});
   const [selection, setSelection] = useState(null);
   const [signIn, setSignIn] = useState(false);
   const [online, setOnline] = useState(navigator.onLine);
@@ -359,9 +362,7 @@ function App() {
   }, [symbolString, online]);
 
   function toggle(id) {
-    const next = { ...expanded, [id]: expanded[id] !== true };
-    setExpanded(next);
-    write(openKey, next);
+    setExpanded(current => ({ ...current, [id]: !current[id] }));
   }
   async function importStocks(event) {
     const file = event.target.files?.[0];
