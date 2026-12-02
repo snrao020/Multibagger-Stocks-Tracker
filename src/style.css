@@ -100,12 +100,14 @@ th, td { border-bottom: 1px solid #252a34; padding: 7px 10px; }
 thead th { position: sticky; top: 0; z-index: 2; background: #1a1d25; color: #b8c0d0; font-weight: 700; text-transform: uppercase; font-size: 10px; letter-spacing: .09em; height: 36px; }
 th:first-child { position: sticky; left: 0; z-index: 1; width: 146px; border-right: 1px solid #2c313d; background: #111318; }
 thead th:nth-child(2) { width: 17%; }
+thead th:nth-child(4) { width: 18%; }
+thead th:not(:first-child), tbody td { text-align: center; }
 thead th:first-child { z-index: 3; background: #1a1d25; }
 .column-compact { display: none; }
 tbody th { padding: 0; }
 tbody td { vertical-align: top; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
 tbody td strong { display: block; letter-spacing: .012em; font-weight: 650; font-size: 13px; line-height: 1.35; }
-tbody td small { display: flex; align-items: center; gap: 2px; font-size: 11px; line-height: 1.35; margin-top: 2px; }
+tbody td small { display: flex; align-items: center; justify-content: center; gap: 2px; font-size: 11px; line-height: 1.35; margin-top: 2px; }
 tr > :nth-child(2) { --column-tint: #78a8ff06; }
 tr > :nth-child(3) { --column-tint: #a6b9f00e; }
 tr > :nth-child(4) { --column-tint: #f0c08007; }
@@ -157,22 +159,19 @@ dialog input { width: 100%; min-height: 44px; border-radius: 8px; border: 1px so
   .table-scroll { overflow-x: auto; }
   .table-scroll table { min-width: 410px; }
   th, td { padding: 5px 3px; }
-  td:last-child { padding-right: 6px; }
   thead th { height: 31px; font-size: 9px; letter-spacing: 0; white-space: nowrap; }
   thead th:last-child { font-size: 8.5px; }
   .column-full { display: none; }
   .column-compact { display: inline; }
   th:first-child { width: 82px; }
   thead th:nth-child(2) { width: 72px; }
+  thead th:nth-child(4) { width: 76px; }
   thead th:first-child { position: sticky; }
-  thead th:not(:first-child), tbody td { text-align: right; }
   thead th:first-child { padding-left: 7px; }
   .price-amount { font-size: clamp(11px, 3vw, 13px); letter-spacing: -.015em; overflow-wrap: anywhere; }
   .price-currency { display: none; }
   .entry-range { font-size: clamp(11px, 3vw, 13px); }
-  thead th:nth-child(3), tbody td:nth-child(3) { text-align: start; padding-inline-start: 6px; }
-  tbody td small { justify-content: flex-end; font-size: clamp(8px, 2.6vw, 11px); line-height: 1.2; }
-  tbody td:nth-child(3) small { justify-content: flex-start; }
+  tbody td small { font-size: clamp(8px, 2.6vw, 11px); line-height: 1.2; }
   tbody td small svg { display: none; }
   .row-button { min-height: 46px; padding: 5px 5px 5px 7px; gap: 3px; font-size: clamp(10px, 2.9vw, 13px); }
   .row-button.filled { min-height: 44px; }
