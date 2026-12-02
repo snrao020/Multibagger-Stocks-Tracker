@@ -29,33 +29,16 @@ button:focus-visible, a:focus-visible, input:focus-visible, .table-scroll:focus-
 .primary:hover:not(:disabled) { background: #ffdc91; border-color: #ffe7b1; }
 .main { padding-top: 20px; }
 .hero {
-  display: grid; grid-template-columns: minmax(0, 1fr) minmax(90px, 34%);
-  align-items: center; gap: 10px; min-height: 104px; padding: 10px 13px;
-  border: 1px solid #353541; border-radius: 17px; background: #111217;
+  display: flex; align-items: center; min-height: 112px; padding: 12px 15px;
+  border: 1px solid #353541; border-radius: 17px; background-color: #111217;
+  background-image: linear-gradient(90deg, #101116fa 0%, #101116db 45%, #10111655 100%),
+    url('/watchlist-banner.jpg');
+  background-position: center, 66% 59%;
+  background-size: cover;
 }
-.hero-content { min-width: 0; }
-.hero-chart {
-  display: grid; grid-template-columns: repeat(9, minmax(0, 1fr));
-  gap: 3px; align-self: center; height: clamp(56px, 16vw, 75px);
-  padding: 5px; border: 1px solid #292d35; border-radius: 9px;
-  background-color: #0c0e13;
-  background-image: linear-gradient(#1d222c 1px, transparent 1px),
-    linear-gradient(90deg, #1d222c 1px, transparent 1px);
-  background-size: 25% 25%;
-}
-.hero-chart span { position: relative; color: #54c79a; }
-.hero-chart .candle-down { color: #d7787d; }
-.hero-chart span::before, .hero-chart span::after {
-  content: ""; position: absolute; left: 50%; translate: -50%;
-  background: currentColor;
-}
-.hero-chart span::before { top: var(--candle-top); width: 1px; height: var(--candle-height); }
-.hero-chart span::after {
-  top: calc(var(--candle-top) + var(--candle-height) * .22);
-  width: min(100%, 11px); height: calc(var(--candle-height) * .57); border-radius: 1px;
-}
+.hero-content { max-width: 100%; }
 .hero-label { display: inline-flex; align-items: center; gap: 7px; color: #f5d38c; font-size: 10px; font-weight: 800; letter-spacing: .14em; background: #211b13; border: 1px solid #584528; border-radius: 5px; padding: 5px 8px; }
-.hero h1 { font-size: clamp(17px, 5.25vw, 26px); letter-spacing: -.06em; line-height: 1.02; margin: 5px 0 3px; font-weight: 830; text-shadow: 0 3px 20px #000a; }
+.hero h1 { font-size: clamp(16px, 5vw, 24px); letter-spacing: -.06em; line-height: 1.02; margin: 5px 0 3px; font-weight: 830; text-shadow: 0 3px 20px #000a; }
 .hero h1 span { color: var(--gold); }
 .hero p { font-size: 12px; color: #c8cddb; margin: 0; }
 .section-icon { display: grid; place-items: center; flex-shrink: 0; border-radius: 9px; border: 1px solid; }
@@ -71,7 +54,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, .table-scroll:focus-
 .tracked-count > span { font-size: 11px; color: var(--muted); }
 .tracked-count strong { font-size: 19px; line-height: 1.1; font-variant-numeric: tabular-nums; font-weight: 800; }
 .tracked-count small { color: var(--muted); font-size: 12px; font-weight: 500; }
-.watch-heading h2 { font-size: clamp(22px, 5.8vw, 29px); line-height: 1.15; letter-spacing: -.04em; font-weight: 800; }
+.watch-heading h2 { font-size: clamp(19px, 5.4vw, 25px); line-height: 1.15; letter-spacing: -.04em; font-weight: 800; }
 .watch-heading p { display: flex; align-items: center; gap: 5px; margin-top: 5px; font-size: 11px; color: var(--muted); }
 .watch-heading p svg { flex-shrink: 0; }
 .feed-status { padding-block: 10px; display: flex; gap: 12px; justify-content: space-between; align-items: center; color: var(--muted); font-size: 11px; }
@@ -186,9 +169,13 @@ dialog input { width: 100%; min-height: 44px; border-radius: 8px; border: 1px so
 @media (min-width: 600px) {
   .shell { width: min(calc(100% - 56px), 1160px); }
   .main { padding-top: 28px; }
-  .hero { grid-template-columns: minmax(0, 1fr) minmax(140px, 37%); gap: 24px; min-height: 128px; padding: 14px 24px; }
-  .hero-chart { height: clamp(74px, 10vw, 98px); padding: 7px; gap: 8px; }
-  .hero h1 { font-size: clamp(23px, 4vw, 36px); margin: 7px 0 4px; }
+  .hero {
+    min-height: 136px; padding: 14px 24px;
+    background-image: linear-gradient(90deg, #101116fc 0%, #101116eb 30%, #10111666 66%, #10111633 100%),
+      url('/watchlist-banner.jpg');
+    background-position: center, center 60%;
+  }
+  .hero h1 { font-size: clamp(21px, 3.6vw, 30px); margin: 7px 0 4px; }
   .hero p { font-size: 13px; }
   .horizon-heading { padding-inline: 16px; gap: 13px; }
   th, td { padding-inline: 15px; }

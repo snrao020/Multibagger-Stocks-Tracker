@@ -101,3 +101,5 @@ Each entry includes the normal PUT fields plus `section`, with optional `entry_n
 - `GET /api/symbols?q=RELIANCE` returns NSE symbol suggestions.
 
 Stock CRUD uses a Supabase access token in the `Authorization: Bearer …` header. Sections are `long`, `mid`, and `short`. Positions are 1–10. The PUT body takes `symbol`, `entry_price`, `target`, `stop_loss`, and `time_frame`. Price values are positive, with up to two decimals. The first target must exceed the entry price and any stop loss must be below it. Optional `extra_targets` must be in ascending order above the first target.
+
+Hero photo by Rafael Minguet Delgado. [Pexels](https://www.pexels.com/photo/digital-financial-trading-chart-in-dark-mode-38796150/)
