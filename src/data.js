@@ -5,6 +5,8 @@ export const horizons = [
 ];
 
 export const companies = {
+  SAILIFE: 'Sai Life Sciences', MINDACORP: 'Minda Corporation',
+  KTKBANK: 'Karnataka Bank', KFINTECH: 'KFin Technologies',
   RELIANCE: 'Reliance Industries', TCS: 'Tata Consultancy Services', HDFCBANK: 'HDFC Bank',
   INFY: 'Infosys', ICICIBANK: 'ICICI Bank', SBIN: 'State Bank of India',
   BHARTIARTL: 'Bharti Airtel', ITC: 'ITC Limited', LT: 'Larsen & Toubro',

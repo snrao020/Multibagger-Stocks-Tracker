@@ -1,4 +1,3 @@
-export const symbolPattern = /^[A-Z0-9][A-Z0-9&-]{0,24}$/;
 const ttl = 45_000;
 const cache = new Map();
 const inFlight = new Map();

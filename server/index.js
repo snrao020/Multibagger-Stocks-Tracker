@@ -1,7 +1,8 @@
 import express from 'express';
 import { createClient } from '@supabase/supabase-js';
 import { fileURLToPath } from 'node:url';
-import { getQuotes, symbolPattern } from './priceService.js';
+import { getQuotes } from './priceService.js';
+import { cleanStock, planImport, sections, symbolPattern } from '../shared/watchlist.js';
 
 const app = express();
 app.disable('x-powered-by');
@@ -12,16 +13,15 @@ app.use('/api', (req, res, next) => {
   if (req.get('Origin') !== frontendOrigin) return next();
   res.set('Access-Control-Allow-Origin', frontendOrigin);
   if (req.method !== 'OPTIONS') return next();
-  res.set('Access-Control-Allow-Methods', 'GET, PUT, DELETE, OPTIONS');
+  res.set('Access-Control-Allow-Methods', 'GET, POST, PUT, DELETE, OPTIONS');
   res.set('Access-Control-Allow-Headers', 'Authorization, Content-Type');
   res.sendStatus(204);
 });
-app.use('/api', express.json({ limit: '8kb' }), (req, res, next) => {
+app.use('/api', express.json({ limit: '24kb' }), (req, res, next) => {
   res.set('Cache-Control', 'no-store');
   next();
 });
 
-const sections = ['long', 'mid', 'short'];
 const url = process.env.VITE_SUPABASE_URL;
 const key = process.env.VITE_SUPABASE_PUBLISHABLE_KEY;
 
@@ -91,21 +91,28 @@ app.param('position', (req, res, next, position) =>
   /^(?:[1-9]|10)$/.test(position) ? next() : res.status(400).json({ error: 'Invalid row.' }));
 
 app.put('/api/stocks/:section/:position', async (req, res) => {
-  const { symbol, entry_price, target, stop_loss, time_frame } = req.body || {};
-  const validMoney = value => typeof value === 'number' && Number.isFinite(value) && value > 0 &&
-    value < 1e12 && Number(value.toFixed(2)) === value;
-  if (typeof symbol !== 'string' || !symbolPattern.test(symbol) ||
-      ![entry_price, target, stop_loss].every(validMoney) ||
-      stop_loss >= entry_price || target <= entry_price ||
-      typeof time_frame !== 'string' || !time_frame.trim() || time_frame.trim().length > 40) {
-    return res.status(400).json({ error: 'Enter a valid symbol and time frame, with Stop Loss < Entry Price < Target.' });
-  }
+  let stock;
+  try { stock = cleanStock(req.body); }
+  catch (error) { return res.status(400).json({ error: error.message }); }
   const { data, error } = await req.db.from('stocks').upsert({
-    user_id: req.userId, section: req.params.section, row_position: Number(req.params.position),
-    symbol, entry_price, target, stop_loss, time_frame: time_frame.trim(),
+    ...stock, user_id: req.userId, section: req.params.section, row_position: Number(req.params.position),
   }, { onConflict: 'user_id,section,row_position' }).select().single();
   if (error) return res.status(502).json({ error: 'Could not save this stock.' });
   res.json(data);
+});
+
+app.post('/api/stocks/import', async (req, res) => {
+  const existing = await req.db.from('stocks').select('section,row_position,symbol').eq('user_id', req.userId);
+  if (existing.error) return res.status(502).json({ error: 'Could not load your watchlist.' });
+  let plan;
+  try { plan = planImport(req.body, existing.data); }
+  catch (error) { return res.status(400).json({ error: error.message }); }
+  if (!plan.added.length) return res.json(plan);
+  const { data, error } = await req.db.from('stocks')
+    .insert(plan.added.map(row => ({ ...row, user_id: req.userId }))).select();
+  if (error?.code === '23505') return res.status(409).json({ error: 'A slot changed during import. Retry the import.' });
+  if (error) return res.status(502).json({ error: 'Could not import your watchlist.' });
+  res.json({ added: data, skipped: plan.skipped });
 });
 
 app.delete('/api/stocks/:section/:position', async (req, res) => {

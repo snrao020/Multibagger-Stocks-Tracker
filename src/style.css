@@ -97,6 +97,7 @@ thead th { position: sticky; top: 0; z-index: 2; background: #1a1d25; color: #b8
 th:first-child { position: sticky; left: 0; z-index: 1; width: 157px; border-right: 1px solid #2c313d; background: #111318; }
 thead th:first-child { z-index: 3; background: #1a1d25; }
 th:last-child { width: 114px; }
+.column-compact { display: none; }
 tbody th { padding: 0; }
 tbody td { overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
 tbody td strong { display: block; letter-spacing: .012em; font-weight: 650; font-size: 13px; }
@@ -143,6 +144,33 @@ dialog input { width: 100%; min-height: 44px; border-radius: 8px; border: 1px so
 .danger { color: #ffb4b6; }
 .full { width: 100%; }
 
+@media (max-width: 599px) {
+  .table-scroll { overflow-x: clip; }
+  table { min-width: 0; }
+  th, td { padding: 6px 3px; }
+  thead th { font-size: 9px; letter-spacing: .025em; }
+  .column-full { display: none; }
+  .column-compact { display: inline; }
+  th:first-child { position: static; width: 21%; }
+  th:nth-child(2), th:nth-child(3) { width: 18%; }
+  th:nth-child(4), th:nth-child(5) { width: 15%; }
+  th:last-child { width: 13%; }
+  thead th:first-child { position: sticky; }
+  thead th:not(:first-child), tbody td { text-align: right; }
+  thead th:last-child, tbody td:last-child { text-align: center; }
+  thead th:first-child { padding-left: 7px; }
+  tbody td strong { font-size: clamp(10px, 2.9vw, 13px); letter-spacing: 0; overflow-wrap: anywhere; }
+  tbody td small { justify-content: flex-end; font-size: clamp(8px, 2.6vw, 11px); line-height: 1.2; }
+  tbody td small svg { display: none; }
+  .row-button { min-height: 46px; padding: 5px 5px 5px 7px; gap: 3px; font-size: clamp(10px, 2.9vw, 13px); }
+  .row-button.filled { min-height: 50px; }
+  .ticker-label strong { overflow: visible; white-space: normal; overflow-wrap: anywhere; }
+  .ticker-icon, .ticker-label small, .row-pencil { display: none; }
+  .slot-icon { flex-basis: 14px; width: 14px; height: 16px; border: none; }
+  .slot-icon svg { width: 12px; }
+  .time-tag { padding: 2px 3px; font-size: clamp(9px, 2.55vw, 11px); line-height: 1.2; }
+}
+
 @media (min-width: 600px) {
   .shell { width: min(calc(100% - 56px), 1160px); }
   .top-inner { min-height: 76px; }
@@ -184,4 +212,11 @@ dialog input { width: 100%; min-height: 44px; border-radius: 8px; border: 1px so
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
+}
+
+.level-note { overflow-wrap: anywhere; }
+
+@media (max-width: 599px) {
+  .watch-actions { display: grid; grid-template-columns: 44px 44px; }
+  .watch-actions .primary { grid-column: 1 / -1; }
 }

@@ -4,9 +4,10 @@ import { createClient } from '@supabase/supabase-js';
 import {
   Activity, ArrowDown, ArrowRight, ArrowUp, ArrowUpRight, BarChart3, CandlestickChart,
   ChevronDown, CircleHelp, Clock3, Layers3, LockKeyhole, LogIn, Plus, Pencil,
-  Radio, RefreshCw, ShieldCheck, Target, TrendingUp, X, Zap,
+  Radio, RefreshCw, ShieldCheck, Target, TrendingUp, Upload, X, Zap,
 } from 'lucide-react';
 import { companies, demoQuotes, demoStocks, horizons } from './data';
+import { cleanStock, planImport, slots } from '../shared/watchlist';
 import './style.css';
 
 const url = import.meta.env.VITE_SUPABASE_URL;
@@ -19,10 +20,13 @@ const rupees = new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'IN
 const timestamp = new Intl.DateTimeFormat('en-IN', {
   timeZone: 'Asia/Kolkata', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit',
 });
-const slots = Array.from({ length: 10 }, (_, index) => index + 1);
+const tableColumns = [
+  ['Stock Name', 'Stock'], ['LTP', 'LTP'], ['Entry Price', 'Entry'],
+  ['Target', 'Target'], ['Stop Loss', 'Stop'], ['Time Frame', 'Time'],
+];
 const iconByHorizon = { long: Layers3, mid: Target, short: Zap };
 const demoKey = 'multibagger:demo';
-const openKey = 'multibagger:expanded';
+const openKey = 'multibagger:expanded:v2';
 
 function read(key, fallback) {
   try { return JSON.parse(localStorage.getItem(key)) ?? fallback; }
@@ -99,24 +103,21 @@ function EditDialog({ selection, onClose, onSave, onDelete }) {
   async function submit(event) {
     event.preventDefault();
     const form = new FormData(event.currentTarget);
-    const entry = Number(form.get('entry_price'));
-    const target = Number(form.get('target'));
-    const stop = Number(form.get('stop_loss'));
-    const ticker = symbol.trim().replace(/\.NS$/, '');
-    const frame = String(form.get('time_frame')).trim();
-    if (!/^[A-Z0-9][A-Z0-9&-]{0,24}$/.test(ticker) || !frame) {
-      setError('Enter a valid NSE symbol and time frame.');
-      return;
-    }
-    if (!(stop > 0 && stop < entry && entry < target)) {
-      setError('Stop loss must be below entry price, and target must be above it.');
-      return;
-    }
     setBusy(true);
     setError('');
     try {
-      await onSave({ symbol: ticker, entry_price: entry, target, stop_loss: stop, time_frame: frame,
-        section: horizon.id, row_position: position });
+      const stop = String(form.get('stop_loss')).trim();
+      const targets = String(form.get('extra_targets')).trim();
+      const stock = cleanStock({
+        symbol: symbol.trim().replace(/\.NS$/, ''),
+        entry_price: Number(form.get('entry_price')),
+        target: Number(form.get('target')),
+        stop_loss: stop ? Number(stop) : null,
+        time_frame: String(form.get('time_frame')),
+        entry_note: String(form.get('entry_note')),
+        extra_targets: targets ? targets.split(',').map(Number) : [],
+      });
+      await onSave({ ...stock, section: horizon.id, row_position: position });
     } catch (problem) { setError(problem.message); }
     finally { setBusy(false); }
   }
@@ -140,10 +141,13 @@ function EditDialog({ selection, onClose, onSave, onDelete }) {
       <div className="form-prices">
         {[['entry_price', 'Entry price'], ['target', 'Target'], ['stop_loss', 'Stop loss']].map(([name, label]) =>
           <label key={name}>{label} (₹)
-            <input type="number" step="0.01" min="0.01" max="999999999999.99" required
+            <input type="number" step="0.01" min="0.01" max="999999999999.99" required={name !== 'stop_loss'}
               inputMode="decimal" name={name} defaultValue={row?.[name]} placeholder="0.00" />
           </label>)}
       </div>
+      <label>Buy range or condition<input name="entry_note" maxLength={120} defaultValue={row?.entry_note} placeholder="Optional" /></label>
+      <label>Additional targets (₹, comma-separated)<input name="extra_targets" maxLength={140}
+        defaultValue={row?.extra_targets?.join(', ')} placeholder="Optional" /></label>
       <label>Time frame<input required name="time_frame" maxLength={40} defaultValue={row?.time_frame ?? horizon.frame} /></label>
       {error && <p role="alert" className="notice error">{error}</p>}
       <div className="dialog-actions">
@@ -202,13 +206,16 @@ function Horizon({ horizon, rows, quotes, expanded, onToggle, onSelect, loading,
       <div className="accordion-inner">
         <div className="table-scroll" tabIndex={0} role="region" aria-label={horizon.title + ' stock table'}>
           <table>
-            <thead><tr>{['Stock Name', 'Price', 'Entry Price', 'Target', 'Stop Loss', 'Time Frame'].map(label =>
-              <th scope="col" key={label}>{label}</th>)}</tr></thead>
+            <thead><tr>{tableColumns.map(([label, compact]) =>
+              <th scope="col" key={label} aria-label={label}>
+                <span className="column-full">{label}</span>
+                <span className="column-compact" aria-hidden="true">{compact}</span>
+              </th>)}</tr></thead>
             <tbody>{slots.map(position => {
               const row = rows.find(item => item.row_position === position);
               const quote = row && quotes[row.symbol];
               const price = quote?.price;
-              const state = price >= Number(row?.target) ? 'hit-target' : price <= Number(row?.stop_loss) ? 'hit-stop' : '';
+              const state = price >= Number(row?.target) ? 'hit-target' : row?.stop_loss != null && price <= Number(row.stop_loss) ? 'hit-stop' : '';
               return <tr key={position} className={row ? state : 'empty-row'}>
                 <th scope="row"><button className={'row-button ' + (row ? 'filled' : '')} disabled={loading || disabled}
                   onClick={() => onSelect({ horizon, position, row })}
@@ -221,9 +228,9 @@ function Horizon({ horizon, rows, quotes, expanded, onToggle, onSelect, loading,
                 </button></th>
                 <td>{price ? <><strong>{rupees.format(price)}</strong><Percent value={change(price, quote.previousClose)} arrows />
                   {(quote.stale || quote.sample) && <small className="muted">{quote.sample ? 'Sample' : 'Cached'}</small>}</> : <span className="dash">—</span>}</td>
-                <td>{row ? <><strong>{rupees.format(row.entry_price)}</strong><Percent value={change(price, row.entry_price)} /></> : <span className="dash">—</span>}</td>
-                <td>{row ? <><strong>{rupees.format(row.target)}</strong><Percent value={change(Number(row.target), row.entry_price)} /></> : <span className="dash">—</span>}</td>
-                <td>{row ? <><strong>{rupees.format(row.stop_loss)}</strong><Percent value={change(Number(row.stop_loss), row.entry_price)} /></> : <span className="dash">—</span>}</td>
+                <td>{row ? <><strong>{rupees.format(row.entry_price)}</strong><Percent value={change(price, row.entry_price)} />{row.entry_note && <small className="muted level-note">{row.entry_note}</small>}</> : <span className="dash">—</span>}</td>
+                <td>{row ? <><strong>{rupees.format(row.target)}</strong><Percent value={change(Number(row.target), row.entry_price)} />{Boolean(row.extra_targets?.length) && <small className="muted level-note">{row.extra_targets.map(amount => rupees.format(amount)).join(' · ')}</small>}</> : <span className="dash">—</span>}</td>
+                <td>{row?.stop_loss != null ? <><strong>{rupees.format(row.stop_loss)}</strong><Percent value={change(Number(row.stop_loss), row.entry_price)} /></> : <span className="dash">—</span>}</td>
                 <td>{row ? <span className="time-tag">{row.time_frame}</span> : <span className="dash">—</span>}</td>
               </tr>;
             })}</tbody>
@@ -250,6 +257,9 @@ function App() {
   const [revision, setRevision] = useState(0);
   const [quoteRevision, setQuoteRevision] = useState(0);
   const [install, setInstall] = useState(null);
+  const [importing, setImporting] = useState(false);
+  const [importStatus, setImportStatus] = useState(null);
+  const importInput = useRef(null);
   const account = session?.user.id;
   const token = session?.access_token;
   const loading = loadingRows || stocksFor !== account;
@@ -339,7 +349,7 @@ function App() {
   }, [symbolString, online, quoteRevision]);
 
   function toggle(id) {
-    const next = { ...expanded, [id]: expanded[id] === false };
+    const next = { ...expanded, [id]: expanded[id] !== true };
     setExpanded(next);
     write(openKey, next);
   }
@@ -347,11 +357,32 @@ function App() {
     for (const horizon of horizons) {
       const position = slots.find(slot => !stocks.some(row => row.section === horizon.id && row.row_position === slot));
       if (position) {
-        if (expanded[horizon.id] === false) toggle(horizon.id);
+        if (expanded[horizon.id] !== true) toggle(horizon.id);
         setSelection({ horizon, position });
         return;
       }
     }
+  }
+  async function importStocks(event) {
+    const file = event.target.files?.[0];
+    event.target.value = '';
+    if (!file) return;
+    setImporting(true);
+    setImportStatus(null);
+    try {
+      if (file.size > 24_000) throw new Error('Choose a watchlist JSON file under 24 KB.');
+      let rows;
+      try { rows = JSON.parse(await file.text()); }
+      catch { throw new Error('Choose a valid watchlist JSON file.'); }
+      const result = account ? await api('/stocks/import', token, {
+        method: 'POST', body: JSON.stringify(rows),
+      }) : planImport(rows, stocks);
+      const next = [...stocks, ...result.added];
+      if (!account) localStorage.setItem(demoKey, JSON.stringify(next));
+      setStocks(next);
+      setImportStatus({ message: 'Imported ' + result.added.length + ' stocks. Skipped ' + result.skipped + ' already on your watchlist.' });
+    } catch (error) { setImportStatus({ message: error.message, error: true }); }
+    finally { setImporting(false); }
   }
   async function save(row) {
     const saved = account ? await api('/stocks/' + row.section + '/' + row.row_position, token, {
@@ -384,7 +415,7 @@ function App() {
         </a>
         <div className="header-actions">
           <span className="market-pill"><i className={open && online ? 'live-dot' : ''} />{label}</span>
-          <button className="button account" onClick={onAccount} disabled={Boolean(auth) && session === undefined}>
+          <button className="button account" onClick={onAccount} disabled={importing || (Boolean(auth) && session === undefined)}>
             <LogIn size={16} />{account ? 'Sign out' : 'Sign in'}
           </button>
         </div>
@@ -416,20 +447,25 @@ function App() {
       <div className="watch-heading">
         <div><h2>My Watchlist</h2><p><LockKeyhole size={13} /> {isDemo ? 'Demo watchlist · saved on this device' : 'Private watchlist'}</p></div>
         <div className="watch-actions">
+          <input type="file" accept=".json,application/json" ref={importInput} onChange={importStocks} hidden />
+          <button className="icon-button" aria-label="Import watchlist" title="Import watchlist"
+            disabled={loading || importing || !!stockError || (!!account && !online)}
+            onClick={() => importInput.current.click()}><Upload size={17} /></button>
           <button className="icon-button refresh" title="Refresh quotes" aria-label="Refresh quotes" disabled={!apiEnabled || !online || refreshing}
             onClick={() => setQuoteRevision(value => value + 1)}><RefreshCw size={17} className={refreshing ? 'spin' : ''} /></button>
-          <button className="button primary" disabled={loading || !!stockError || visible.length === 30 || (!!account && !online)}
+          <button className="button primary" disabled={loading || importing || !!stockError || visible.length === 30 || (!!account && !online)}
             onClick={firstEmpty}><Plus size={19} /> Add stock</button>
         </div>
       </div>
       <div className="feed-status" role="status"><span><i className={open && online && !quoteError ? 'live-dot' : ''} />{dataLabel}</span>
         <span className="feed-currency">Prices in INR</span></div>
       {stockError && <p className="notice error" role="alert">{stockError} <button onClick={() => setRevision(value => value + 1)}>Retry <ArrowRight size={13} /></button></p>}
+      {importStatus && <p className={'notice ' + (importStatus.error ? 'error' : '')} role={importStatus.error ? 'alert' : 'status'}>{importStatus.message}</p>}
       <div className="horizons">
         {horizons.map(horizon => <Horizon key={horizon.id} horizon={horizon}
-          rows={visible.filter(row => row.section === horizon.id)} quotes={displayQuotes} expanded={expanded[horizon.id] !== false}
+          rows={visible.filter(row => row.section === horizon.id)} quotes={displayQuotes} expanded={expanded[horizon.id] === true}
           onToggle={() => toggle(horizon.id)} onSelect={setSelection} loading={loading}
-          disabled={Boolean(stockError) || (!!account && !online)} />)}
+          disabled={importing || Boolean(stockError) || (!!account && !online)} />)}
       </div>
       <footer>
         <p><ShieldCheck size={16} /> For tracking and education only. Not investment advice. Prices may be delayed.</p>
