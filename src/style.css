@@ -106,6 +106,11 @@ tbody th { padding: 0; }
 tbody td { vertical-align: top; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
 tbody td strong { display: block; letter-spacing: .012em; font-weight: 650; font-size: 13px; line-height: 1.35; }
 tbody td small { display: flex; align-items: center; gap: 2px; font-size: 11px; line-height: 1.35; margin-top: 2px; }
+tr > :nth-child(2) { --column-tint: #78a8ff06; }
+tr > :nth-child(3) { --column-tint: #a6b9f00e; }
+tr > :nth-child(4) { --column-tint: #f0c08007; }
+tr > :nth-child(5) { --column-tint: #ef9fa70b; }
+tr > :not(:first-child) { box-shadow: inset 0 0 0 100vh var(--column-tint); }
 tbody tr:last-child > * { border-bottom: 0; }
 tbody tr.hit-target > * { background: #13221d; }
 tbody tr.hit-target > :first-child { box-shadow: inset 2px 0 #16a34a; }
@@ -165,7 +170,7 @@ dialog input { width: 100%; min-height: 44px; border-radius: 8px; border: 1px so
   .price-amount { font-size: clamp(11px, 3vw, 13px); letter-spacing: -.015em; overflow-wrap: anywhere; }
   .price-currency { display: none; }
   .entry-range { font-size: clamp(11px, 3vw, 13px); }
-  thead th:nth-child(3), tbody td:nth-child(3) { text-align: start; }
+  thead th:nth-child(3), tbody td:nth-child(3) { text-align: start; padding-inline-start: 6px; }
   tbody td small { justify-content: flex-end; font-size: clamp(8px, 2.6vw, 11px); line-height: 1.2; }
   tbody td:nth-child(3) small { justify-content: flex-start; }
   tbody td small svg { display: none; }
