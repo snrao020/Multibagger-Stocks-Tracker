@@ -460,7 +460,7 @@ function App() {
       <section className="watch-heading" aria-labelledby="watchlist-heading">
         <div>
           <h2 id="watchlist-heading">My Watchlist</h2>
-          <p><LockKeyhole size={13} /> {isLocal ? 'Saved on this device' : 'Private watchlist'}</p>
+          {account && <p><LockKeyhole size={13} /> Private watchlist</p>}
         </div>
         <div className="tracked-count">
           <span>Tracked stocks</span>

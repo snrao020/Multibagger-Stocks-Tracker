@@ -67,7 +67,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, .table-scroll:focus-
 .tracked-count > span { font-size: 11px; color: var(--muted); }
 .tracked-count strong { font-size: 19px; line-height: 1.1; font-variant-numeric: tabular-nums; font-weight: 800; }
 .tracked-count small { color: var(--muted); font-size: 12px; font-weight: 500; }
-.watch-heading h2 { font-size: clamp(19px, 5.4vw, 25px); line-height: 1.15; letter-spacing: -.04em; font-weight: 800; }
+.watch-heading h2 { font-size: clamp(17px, 4.9vw, 22px); line-height: 1.15; letter-spacing: -.04em; font-weight: 800; }
 .watch-heading p { display: flex; align-items: center; gap: 5px; margin-top: 5px; font-size: 11px; color: var(--muted); }
 .watch-heading p svg { flex-shrink: 0; }
 .feed-status { padding-block: 10px; display: flex; gap: 12px; justify-content: space-between; align-items: center; color: var(--muted); font-size: 11px; }
