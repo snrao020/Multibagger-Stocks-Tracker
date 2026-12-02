@@ -252,7 +252,6 @@ function Horizon({ horizon, rows, quotes, expanded, onToggle, onSelect, loading,
                   {loading ? <span className="skeleton" /> : row ? <>
                     <span className="ticker-icon"><CandlestickChart size={16} /></span>
                     <span className="ticker-label"><strong>{row.symbol}</strong><small>{companies[row.symbol] || 'NSE equity'}</small>
-                      {(row.entry_note || row.extra_targets?.length > 0) && <small className="mobile-level-hint">View levels</small>}
                     </span>
                     <Pencil className="row-pencil" size={14} />
                   </> : <><span className="slot-icon"><Plus size={16} /></span><span>Add stock</span></>}
