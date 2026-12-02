@@ -372,8 +372,8 @@ function App() {
     return () => { controller.abort(); clearTimeout(timer); };
   }, [symbolString, online]);
 
-  function toggle(id) {
-    setExpanded(current => ({ ...current, [id]: !current[id] }));
+  function toggle(id, defaultOpen) {
+    setExpanded(current => ({ ...current, [id]: !(current[id] ?? defaultOpen) }));
   }
   useEffect(() => {
     function readRestoreLink() {
@@ -483,10 +483,14 @@ function App() {
       {importStatus && <p className={'notice ' + (importStatus.error ? 'error' : '')}
         role={importStatus.error ? 'alert' : 'status'}>{importStatus.message}</p>}
       <div className="horizons">
-        {horizons.map(horizon => <Horizon key={horizon.id} horizon={horizon}
-          rows={visible.filter(row => row.section === horizon.id)} quotes={displayQuotes} expanded={expanded[horizon.id] === true}
-          onToggle={() => toggle(horizon.id)} onSelect={setSelection} loading={loading}
-          disabled={importing || Boolean(stockError) || (!!account && !online)} />)}
+        {horizons.map(horizon => {
+          const rows = visible.filter(row => row.section === horizon.id);
+          const defaultOpen = isLocal && rows.length > 0;
+          return <Horizon key={horizon.id} horizon={horizon}
+            rows={rows} quotes={displayQuotes} expanded={expanded[horizon.id] ?? defaultOpen}
+            onToggle={() => toggle(horizon.id, defaultOpen)} onSelect={setSelection} loading={loading}
+            disabled={importing || Boolean(stockError) || (!!account && !online)} />;
+        })}
       </div>
       <footer>
         <p><ShieldCheck size={16} /> For tracking and education only. Not investment advice. Prices may be delayed.</p>
