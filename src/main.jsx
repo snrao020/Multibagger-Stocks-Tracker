@@ -23,7 +23,7 @@ const tableColumns = [
   ['Target', 'Target'], ['Stop Loss', 'Stop Loss'],
 ];
 const iconByHorizon = { long: Layers3, mid: Target, short: Zap };
-const localKey = 'multibagger:watchlist:v2';
+const localKey = 'multibagger:watchlist:v3';
 const previousLocalKey = 'multibagger:watchlist';
 const legacyLocalKey = 'multibagger:demo';
 
@@ -38,6 +38,14 @@ function write(key, data) {
 function readLocalStocks() {
   const saved = read(localKey, null);
   if (Array.isArray(saved)) return saved;
+
+  const prior = read('multibagger:watchlist:v2', null);
+  if (Array.isArray(prior)) {
+    const original = publicWatchlist.find(row => row.symbol === 'SAILIFE');
+    return prior.map(row => row.symbol === original.symbol && row.section === original.section &&
+      Number(row.target) === original.target && !row.extra_targets?.length
+      ? { ...row, extra_targets: original.extra_targets } : row);
+  }
 
   const existing = read(previousLocalKey, removeLegacySamples(read(legacyLocalKey, [])));
   const restored = Array.isArray(existing) ? existing : [];
@@ -252,10 +260,16 @@ function Horizon({ horizon, rows, quotes, expanded, onToggle, onSelect, loading,
                 <td>{price ? <><PriceAmount value={price} /><Percent value={change(price, quote.previousClose)} arrows />
                   {quote.stale && <small className="muted">Cached</small>}</> : <span className="dash">—</span>}</td>
                 <td>{row ? <>
-                  <span className="entry-range">{row.entry_note || rupees.format(row.entry_price)}</span>
+                  <span className="entry-range">{row.entry_note?.replace(/;\s*add level\b.*$/i, '') || rupees.format(row.entry_price)}</span>
                   <Percent value={change(price, row.entry_price)} />
                 </> : <span className="dash">—</span>}</td>
-                <td>{row ? <><PriceAmount value={row.target} /><Percent value={change(Number(row.target), row.entry_price)} />{Boolean(row.extra_targets?.length) && <small className="muted level-note">{row.extra_targets.map(amount => rupees.format(amount)).join(' · ')}</small>}</> : <span className="dash">—</span>}</td>
+                <td>{row ? <>
+                  <ul className="target-levels" aria-label="Target prices">
+                    {[row.target, ...(row.extra_targets || [])].map(amount =>
+                      <li key={amount}><PriceAmount value={amount} /></li>)}
+                  </ul>
+                  <Percent value={change(Number(row.target), row.entry_price)} />
+                </> : <span className="dash">—</span>}</td>
                 <td>{row?.stop_loss != null ? <><PriceAmount value={row.stop_loss} /><Percent value={change(Number(row.stop_loss), row.entry_price)} /></> : <span className="dash">—</span>}</td>
               </tr>;
             })}</tbody>

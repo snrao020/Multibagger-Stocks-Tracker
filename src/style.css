@@ -98,7 +98,7 @@ i.live-dot { background: #6be3a2; box-shadow: 0 0 0 3px #60da9121; }
 table { border-spacing: 0; table-layout: fixed; border-collapse: separate; width: 100%; text-align: left; font-size: 14px; }
 th, td { border-bottom: 1px solid #252a34; padding: 7px 10px; }
 thead th { position: sticky; top: 0; z-index: 2; background: #1a1d25; color: #b8c0d0; font-weight: 700; text-transform: uppercase; font-size: 10px; letter-spacing: .09em; height: 36px; }
-th:first-child { position: sticky; left: 0; z-index: 1; width: 157px; border-right: 1px solid #2c313d; background: #111318; }
+th:first-child { position: sticky; left: 0; z-index: 1; width: 146px; border-right: 1px solid #2c313d; background: #111318; }
 thead th:first-child { z-index: 3; background: #1a1d25; }
 .column-compact, .ticker-label .mobile-level-hint { display: none; }
 tbody th { padding: 0; }
@@ -156,12 +156,12 @@ dialog input { width: 100%; min-height: 44px; border-radius: 8px; border: 1px so
   thead th:last-child { font-size: 8.5px; }
   .column-full { display: none; }
   .column-compact { display: inline; }
-  th:first-child { width: 90px; }
+  th:first-child { width: 82px; }
   thead th:first-child { position: sticky; }
   thead th:not(:first-child), tbody td { text-align: right; }
   thead th:first-child { padding-left: 7px; }
   .price-amount { font-size: clamp(11px, 3vw, 13px); letter-spacing: -.015em; overflow-wrap: anywhere; }
-  .price-currency, tbody td .level-note { display: none; }
+  .price-currency { display: none; }
   .entry-range { font-size: 11px; }
   tbody td small { justify-content: flex-end; font-size: clamp(8px, 2.6vw, 11px); line-height: 1.2; }
   tbody td small svg { display: none; }
@@ -190,13 +190,13 @@ dialog input { width: 100%; min-height: 44px; border-radius: 8px; border: 1px so
   .hero p { font-size: 13px; }
   .horizon-heading { padding-inline: 16px; gap: 13px; }
   th, td { padding-inline: 15px; }
-  th:first-child { width: 180px; }
+  th:first-child { width: 165px; }
   .row-button { padding-inline: 12px; gap: 9px; }
 }
 @media (min-width: 900px) {
   .hero { padding-inline: 48px; }
   .horizon-heading { padding-inline: 18px; }
-  th:first-child { width: 24%; }
+  th:first-child { width: 21%; }
   th, td { padding-inline: 18px; }
   .row-button { padding-inline: 17px; }
   .ticker-icon, .slot-icon { flex-basis: 32px; width: 32px; height: 32px; }
@@ -205,7 +205,8 @@ dialog input { width: 100%; min-height: 44px; border-radius: 8px; border: 1px so
   *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
 }
 
-.level-note { overflow-wrap: anywhere; }
+.target-levels { display: grid; gap: 2px; margin: 0; padding: 0; list-style: none; }
+.target-levels li + li strong { font-weight: 500; }
 .footer-import { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; text-decoration: underline; text-underline-offset: 3px; }
 
 .restore-watchlist { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; }
