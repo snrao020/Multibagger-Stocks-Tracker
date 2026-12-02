@@ -39,17 +39,36 @@ button:focus-visible, a:focus-visible, input:focus-visible, .table-scroll:focus-
 .primary { background: #f3c76a; border-color: #f5d489; color: #181105; font-weight: 800; }
 .primary:hover:not(:disabled) { background: #ffdc91; border-color: #ffe7b1; }
 .main { padding-top: 20px; }
-.hero { position: relative; isolation: isolate; overflow: hidden; border-radius: 17px; border: 1px solid #353541; background: #121319; min-height: 166px; box-shadow: 0 18px 48px #0008, inset 0 1px #ffffff12; display: flex; align-items: center; }
-.hero-art { position: absolute; z-index: -1; inset: 0; background: linear-gradient(90deg,#08090cf8 0%,#08090cdd 35%,#08090c55 76%,#08090c30 100%), linear-gradient(0deg,#08090c9c 0%,transparent 78%), url('/market-candlesticks.jpg') right 60% / cover; animation: appear .7s ease-out both; }
-@keyframes appear { from { opacity: 0; } to { opacity: 1; } }
-.hero-content { padding: 17px 17px 24px; }
-.hero::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(135deg, #f3c76a14, transparent 36%); border-radius: inherit; }
+.hero {
+  display: grid; grid-template-columns: minmax(0, 1fr) minmax(90px, 34%);
+  align-items: center; gap: 10px; min-height: 156px; padding: 15px;
+  border: 1px solid #353541; border-radius: 17px; background: #111217;
+}
+.hero-content { min-width: 0; }
+.hero-chart {
+  display: grid; grid-template-columns: repeat(9, minmax(0, 1fr));
+  gap: 3px; align-self: center; height: clamp(86px, 26vw, 110px);
+  padding: 5px; border: 1px solid #292d35; border-radius: 9px;
+  background-color: #0c0e13;
+  background-image: linear-gradient(#1d222c 1px, transparent 1px),
+    linear-gradient(90deg, #1d222c 1px, transparent 1px);
+  background-size: 25% 25%;
+}
+.hero-chart span { position: relative; color: #54c79a; }
+.hero-chart .candle-down { color: #d7787d; }
+.hero-chart span::before, .hero-chart span::after {
+  content: ""; position: absolute; left: 50%; translate: -50%;
+  background: currentColor;
+}
+.hero-chart span::before { top: var(--candle-top); width: 1px; height: var(--candle-height); }
+.hero-chart span::after {
+  top: calc(var(--candle-top) + var(--candle-height) * .22);
+  width: min(100%, 11px); height: calc(var(--candle-height) * .57); border-radius: 1px;
+}
 .hero-label { display: inline-flex; align-items: center; gap: 7px; color: #f5d38c; font-size: 10px; font-weight: 800; letter-spacing: .14em; background: #211b13; border: 1px solid #584528; border-radius: 5px; padding: 5px 8px; }
-.hero h1 { font-size: clamp(28px, 8.2vw, 37px); letter-spacing: -.06em; line-height: 1.02; margin: 8px 0 5px; font-weight: 830; text-shadow: 0 3px 20px #000a; }
+.hero h1 { font-size: clamp(24px, 7.2vw, 37px); letter-spacing: -.06em; line-height: 1.02; margin: 8px 0 5px; font-weight: 830; text-shadow: 0 3px 20px #000a; }
 .hero h1 span { color: var(--gold); }
-.hero p { font-size: 14px; color: #c8cddb; margin: 0; }
-.exchange { position: absolute; right: 12px; bottom: 11px; display: flex; align-items:center; gap: 6px; border: 1px solid #44495e; background: #10121ae8; border-radius: 6px; padding: 5px 8px; color: #e8eaf5; font-size: 10px; letter-spacing: .08em; font-weight: 750; }
-.exchange span, .exchange svg { color: #d8af67; }
+.hero p { font-size: 12px; color: #c8cddb; margin: 0; }
 .section-icon { display: grid; place-items: center; flex-shrink: 0; border-radius: 9px; border: 1px solid; }
 .violet { background: #242037; color: #c5b0ff; border-color: #403658; }
 .amber { background: #2c2316; color: #f3ca73; border-color: #57432a; }
@@ -141,7 +160,6 @@ dialog input { width: 100%; min-height: 44px; border-radius: 8px; border: 1px so
 .full { width: 100%; }
 
 @media (max-width: 599px) {
-  .hero .exchange { display: none; }
   .table-scroll { overflow-x: hidden; }
   th, td { padding: 5px 3px; }
   td:last-child { padding-right: 6px; }
@@ -175,11 +193,10 @@ dialog input { width: 100%; min-height: 44px; border-radius: 8px; border: 1px so
   .account svg { display: block; }
   .market-pill { display: inline-flex; align-items: center; gap: 8px; color: #d1d7e5; font-size: 12px; font-weight: 650; padding: 8px 11px; border-radius: 50px; border: 1px solid var(--line); }
   .main { padding-top: 28px; }
-  .hero { min-height: 287px; }
-  .hero-content { padding: 34px 42px; }
+  .hero { grid-template-columns: minmax(0, 1fr) minmax(140px, 37%); gap: 24px; min-height: 250px; padding: 30px 36px; }
+  .hero-chart { height: clamp(130px, 18vw, 185px); padding: 12px; gap: 8px; }
   .hero h1 { font-size: clamp(42px, 7vw, 66px); margin: 13px 0 9px; }
   .hero p { font-size: 16px; }
-  .exchange { right: 19px; bottom: 16px; }
   .horizon-heading { padding-inline: 16px; gap: 13px; }
   th, td { padding-inline: 15px; }
   th:first-child { width: 180px; }
@@ -187,9 +204,7 @@ dialog input { width: 100%; min-height: 44px; border-radius: 8px; border: 1px so
 }
 @media (min-width: 900px) {
   .top-inner { min-height: 74px; }
-  .hero { min-height: 314px; }
-  .hero-content { padding-left: 50px; }
-  .hero-art { background-position: center, center, right 59%; }
+  .hero { padding-inline: 48px; }
   .horizon-heading { padding-inline: 18px; }
   th:first-child { width: 24%; }
   th, td { padding-inline: 18px; }

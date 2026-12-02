@@ -1,7 +1,7 @@
 const scope = new URL(self.registration.scope);
 const cachePrefix = 'multibagger-shell-' + encodeURIComponent(scope.pathname) + '-';
-const cacheName = cachePrefix + 'v14';
-const staticAssets = ['icon.svg', 'icon-192.png', 'icon-512.png', 'manifest.webmanifest', 'market-candlesticks.jpg'];
+const cacheName = cachePrefix + 'v15';
+const staticAssets = ['icon.svg', 'icon-192.png', 'icon-512.png', 'manifest.webmanifest'];
 
 self.addEventListener('install', event => {
   event.waitUntil((async () => {

@@ -2,7 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { createClient } from '@supabase/supabase-js';
 import {
-  Activity, ArrowDown, ArrowRight, ArrowUp, ArrowUpRight, BarChart3, CandlestickChart,
+  Activity, ArrowDown, ArrowRight, ArrowUp, ArrowUpRight, CandlestickChart,
   ChevronDown, CircleHelp, Layers3, LockKeyhole, LogIn, Plus, Pencil,
   ShieldCheck, Target, TrendingUp, Upload, X, Zap,
 } from 'lucide-react';
@@ -17,6 +17,11 @@ const apiOrigin = (import.meta.env.VITE_API_ORIGIN || '').replace(/\/$/, '');
 const apiEnabled = import.meta.env.VITE_STATIC_HOST !== 'true' || Boolean(apiOrigin);
 const auth = apiEnabled && url && key ? createClient(url, key) : null;
 const rupees = new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR' });
+const chartCandles = [
+  [66, 25, true], [54, 28, true], [61, 24, false], [42, 32, true],
+  [48, 22, false], [32, 29, true], [36, 26, false], [22, 29, true], [13, 27, true],
+];
+
 const tableColumns = [
   ['Stock Name', 'Stock'], ['LTP', 'LTP'], ['Entry Price', 'Entry'],
   ['Target', 'Target'], ['Stop Loss', 'Stop Loss'],
@@ -418,13 +423,17 @@ function App() {
     </header>
     <main className="shell main">
       <section className="hero">
-        <div className="hero-art" aria-hidden="true" />
         <div className="hero-content">
           <div className="hero-label"><Activity size={15} /> NSE WATCHLIST</div>
           <h1><span>Multibagger</span><br />Stocks Tracker</h1>
           <p>Trade together, achieve together</p>
         </div>
-        <div className="exchange"><BarChart3 size={14} /> NSE <span>·</span> INR</div>
+        <div className="hero-chart" aria-hidden="true">
+          {chartCandles.map(([top, height, up], index) => (
+            <span key={index} className={up ? 'candle-up' : 'candle-down'}
+              style={{ '--candle-top': top + '%', '--candle-height': height + '%' }} />
+          ))}
+        </div>
       </section>
 
       <section className="watch-heading" aria-labelledby="watchlist-heading">
