@@ -6,7 +6,7 @@ import {
   ChevronDown, CircleHelp, Clock3, Layers3, LockKeyhole, LogIn, Plus, Pencil,
   Radio, RefreshCw, ShieldCheck, Target, TrendingUp, Upload, X, Zap,
 } from 'lucide-react';
-import { companies, demoQuotes, demoStocks, horizons } from './data';
+import { companies, horizons, removeLegacySamples } from './data';
 import { cleanStock, planImport, slots } from '../shared/watchlist';
 import './style.css';
 
@@ -22,10 +22,11 @@ const timestamp = new Intl.DateTimeFormat('en-IN', {
 });
 const tableColumns = [
   ['Stock Name', 'Stock'], ['LTP', 'LTP'], ['Entry Price', 'Entry'],
-  ['Target', 'Target'], ['Stop Loss', 'Stop'], ['Time Frame', 'Time'],
+  ['Target', 'Target'], ['Stop Loss', 'Stop'],
 ];
 const iconByHorizon = { long: Layers3, mid: Target, short: Zap };
-const demoKey = 'multibagger:demo';
+const localKey = 'multibagger:watchlist';
+const legacyLocalKey = 'multibagger:demo';
 const openKey = 'multibagger:expanded:v2';
 
 function read(key, fallback) {
@@ -35,6 +36,9 @@ function read(key, fallback) {
 function write(key, data) {
   try { localStorage.setItem(key, JSON.stringify(data)); }
   catch { /* Storage may be unavailable in private browsing. */ }
+}
+function readLocalStocks() {
+  return read(localKey, removeLegacySamples(read(legacyLocalKey, [])));
 }
 async function api(path, token, options = {}) {
   const response = await fetch(apiOrigin + '/api' + path, {
@@ -113,7 +117,7 @@ function EditDialog({ selection, onClose, onSave, onDelete }) {
         entry_price: Number(form.get('entry_price')),
         target: Number(form.get('target')),
         stop_loss: stop ? Number(stop) : null,
-        time_frame: String(form.get('time_frame')),
+        time_frame: row?.time_frame || horizon.frame,
         entry_note: String(form.get('entry_note')),
         extra_targets: targets ? targets.split(',').map(Number) : [],
       });
@@ -148,7 +152,6 @@ function EditDialog({ selection, onClose, onSave, onDelete }) {
       <label>Buy range or condition<input name="entry_note" maxLength={120} defaultValue={row?.entry_note} placeholder="Optional" /></label>
       <label>Additional targets (₹, comma-separated)<input name="extra_targets" maxLength={140}
         defaultValue={row?.extra_targets?.join(', ')} placeholder="Optional" /></label>
-      <label>Time frame<input required name="time_frame" maxLength={40} defaultValue={row?.time_frame ?? horizon.frame} /></label>
       {error && <p role="alert" className="notice error">{error}</p>}
       <div className="dialog-actions">
         {row && <button type="button" className="button danger" disabled={busy} onClick={remove}>{confirm ? 'Confirm delete' : 'Delete stock'}</button>}
@@ -227,11 +230,10 @@ function Horizon({ horizon, rows, quotes, expanded, onToggle, onSelect, loading,
                   </> : <><span className="slot-icon"><Plus size={16} /></span><span>Add stock</span></>}
                 </button></th>
                 <td>{price ? <><strong>{rupees.format(price)}</strong><Percent value={change(price, quote.previousClose)} arrows />
-                  {(quote.stale || quote.sample) && <small className="muted">{quote.sample ? 'Sample' : 'Cached'}</small>}</> : <span className="dash">—</span>}</td>
+                  {quote.stale && <small className="muted">Cached</small>}</> : <span className="dash">—</span>}</td>
                 <td>{row ? <><strong>{rupees.format(row.entry_price)}</strong><Percent value={change(price, row.entry_price)} />{row.entry_note && <small className="muted level-note">{row.entry_note}</small>}</> : <span className="dash">—</span>}</td>
                 <td>{row ? <><strong>{rupees.format(row.target)}</strong><Percent value={change(Number(row.target), row.entry_price)} />{Boolean(row.extra_targets?.length) && <small className="muted level-note">{row.extra_targets.map(amount => rupees.format(amount)).join(' · ')}</small>}</> : <span className="dash">—</span>}</td>
                 <td>{row?.stop_loss != null ? <><strong>{rupees.format(row.stop_loss)}</strong><Percent value={change(Number(row.stop_loss), row.entry_price)} /></> : <span className="dash">—</span>}</td>
-                <td>{row ? <span className="time-tag">{row.time_frame}</span> : <span className="dash">—</span>}</td>
               </tr>;
             })}</tbody>
           </table>
@@ -243,7 +245,7 @@ function Horizon({ horizon, rows, quotes, expanded, onToggle, onSelect, loading,
 
 function App() {
   const [session, setSession] = useState(undefined);
-  const [stocks, setStocks] = useState(() => read(demoKey, demoStocks));
+  const [stocks, setStocks] = useState(readLocalStocks);
   const [stocksFor, setStocksFor] = useState(undefined);
   const [expanded, setExpanded] = useState(() => read(openKey, {}));
   const [selection, setSelection] = useState(null);
@@ -264,14 +266,14 @@ function App() {
   const token = session?.access_token;
   const loading = loadingRows || stocksFor !== account;
   const visible = loading ? [] : stocks;
-  const isDemo = !account && !loading;
+  const isLocal = !account && !loading;
   const symbolString = [...new Set(visible.map(row => row.symbol))].sort().join(',');
-  const displayQuotes = { ...(isDemo ? demoQuotes : {}), ...(quotes?.bySymbol || {}) };
+  const displayQuotes = quotes?.bySymbol || {};
   const updates = visible.map(row => displayQuotes[row.symbol]?.updatedAt).filter(Boolean).sort();
   const latest = updates.at(-1);
   const open = quotes?.marketOpen;
   const label = !online ? 'Offline' : open === true ? 'Market hours' : open === false ? 'Market closed' : 'NSE India';
-  const dataLabel = !apiEnabled ? 'Sample prices · demo mode' : !online ? 'Showing available cached prices' : quoteError ?
+  const dataLabel = !apiEnabled ? 'Quote feed disconnected' : !online ? 'Showing available cached prices' : quoteError ?
     (latest ? 'Quote feed unavailable · showing cached prices' : 'Quote feed unavailable') :
     open === false && latest ? 'Last available close' : quotes?.provider || 'Delayed market data';
 
@@ -302,7 +304,7 @@ function App() {
     setSelection(null);
     setStockError('');
     if (!account) {
-      setStocks(read(demoKey, demoStocks));
+      setStocks(readLocalStocks());
       setStocksFor(undefined);
       setLoading(false);
       return;
@@ -378,7 +380,7 @@ function App() {
         method: 'POST', body: JSON.stringify(rows),
       }) : planImport(rows, stocks);
       const next = [...stocks, ...result.added];
-      if (!account) localStorage.setItem(demoKey, JSON.stringify(next));
+      if (!account) localStorage.setItem(localKey, JSON.stringify(next));
       setStocks(next);
       setImportStatus({ message: 'Imported ' + result.added.length + ' stocks. Skipped ' + result.skipped + ' already on your watchlist.' });
     } catch (error) { setImportStatus({ message: error.message, error: true }); }
@@ -389,14 +391,14 @@ function App() {
       method: 'PUT', body: JSON.stringify(row),
     }) : row;
     const next = [...stocks.filter(item => item.section !== row.section || item.row_position !== row.row_position), saved];
-    if (!account) write(demoKey, next);
+    if (!account) write(localKey, next);
     setStocks(next);
     setSelection(null);
   }
   async function remove(section, position) {
     if (account) await api('/stocks/' + section + '/' + position, token, { method: 'DELETE' });
     const next = stocks.filter(item => item.section !== section || item.row_position !== position);
-    if (!account) write(demoKey, next);
+    if (!account) write(localKey, next);
     setStocks(next);
     setSelection(null);
   }
@@ -445,7 +447,7 @@ function App() {
       </div>
 
       <div className="watch-heading">
-        <div><h2>My Watchlist</h2><p><LockKeyhole size={13} /> {isDemo ? 'Demo watchlist · saved on this device' : 'Private watchlist'}</p></div>
+        <div><h2>My Watchlist</h2><p><LockKeyhole size={13} /> {isLocal ? 'Saved on this device' : 'Private watchlist'}</p></div>
         <div className="watch-actions">
           <input type="file" accept=".json,application/json" ref={importInput} onChange={importStocks} hidden />
           <button className="icon-button" aria-label="Import watchlist" title="Import watchlist"

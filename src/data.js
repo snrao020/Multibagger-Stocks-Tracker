@@ -23,20 +23,23 @@ export const companies = {
 companies['M&M'] = companies.M_M;
 delete companies.M_M;
 
-const demo = [
-  ['long', 'RELIANCE', 1290, 1550, 1160, '2 years', 1383.4, 1366.32],
-  ['long', 'TCS', 3050, 3800, 2750, '3 years', 3194.8, 3211.50],
-  ['long', 'HDFCBANK', 920, 1150, 830, '2 years', 984.25, 976.05],
-  ['long', 'INFY', 1460, 1850, 1320, '18 months', 1516.6, 1501.73],
-  ['mid', 'SBIN', 830, 1060, 750, '6 months', 891.4, 883.70],
-  ['mid', 'ITC', 410, 490, 375, '9 months', 422.5, 425.3],
-  ['short', 'TATASTEEL', 156, 178, 149, '1 month', 163.45, 161.4],
+const legacyDemo = [
+  ['long', 'RELIANCE', 1290, 1550, 1160, '2 years'],
+  ['long', 'TCS', 3050, 3800, 2750, '3 years'],
+  ['long', 'HDFCBANK', 920, 1150, 830, '2 years'],
+  ['long', 'INFY', 1460, 1850, 1320, '18 months'],
+  ['mid', 'SBIN', 830, 1060, 750, '6 months'],
+  ['mid', 'ITC', 410, 490, 375, '9 months'],
+  ['short', 'TATASTEEL', 156, 178, 149, '1 month'],
 ];
 
-export const demoStocks = demo.map(([section, symbol, entry_price, target, stop_loss, time_frame], i) => ({
+const legacyDemoStocks = legacyDemo.map(([section, symbol, entry_price, target, stop_loss, time_frame], i) => ({
   section, symbol, entry_price, target, stop_loss, time_frame,
-  row_position: demo.slice(0, i + 1).filter(row => row[0] === section).length,
+  row_position: legacyDemo.slice(0, i + 1).filter(row => row[0] === section).length,
 }));
 
-export const demoQuotes = Object.fromEntries(demo.map(([, symbol, , , , , price, previousClose]) =>
-  [symbol, { symbol, price, previousClose, sample: true }]));
+// Previous versions seeded browser storage with these exact rows.
+export function removeLegacySamples(rows) {
+  return rows.filter(row => row.entry_note || row.extra_targets?.length ||
+    !legacyDemoStocks.some(sample => Object.entries(sample).every(([key, value]) => row[key] === value)));
+}
