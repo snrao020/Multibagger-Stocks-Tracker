@@ -4,7 +4,7 @@ import { createClient } from '@supabase/supabase-js';
 import {
   Activity, ArrowDown, ArrowRight, ArrowUp, ArrowUpRight, CandlestickChart,
   ChevronDown, CircleHelp, Layers3, LockKeyhole, LogIn, Plus, Pencil,
-  ShieldCheck, Target, TrendingUp, Upload, X, Zap,
+  ShieldCheck, Target, Upload, X, Zap,
 } from 'lucide-react';
 import { companies, horizons, removeLegacySamples } from './data';
 import { cleanStock, planImport, slots } from '../shared/watchlist';
@@ -274,6 +274,7 @@ function App() {
   const [install, setInstall] = useState(null);
   const [importing, setImporting] = useState(false);
   const [importStatus, setImportStatus] = useState(null);
+  const [restoreRows, setRestoreRows] = useState(null);
   const importInput = useRef(null);
   const account = session?.user.id;
   const token = session?.access_token;
@@ -364,26 +365,47 @@ function App() {
   function toggle(id) {
     setExpanded(current => ({ ...current, [id]: !current[id] }));
   }
-  async function importStocks(event) {
-    const file = event.target.files?.[0];
-    event.target.value = '';
-    if (!file) return;
+  useEffect(() => {
+    const prefix = '#restore-watchlist=';
+    if (!location.hash.startsWith(prefix)) return;
+    const encoded = location.hash.slice(prefix.length);
+    history.replaceState(history.state, '', location.pathname + location.search);
+    try {
+      if (encoded.length > 32_000) throw new Error();
+      const rows = JSON.parse(decodeURIComponent(encoded));
+      planImport(rows, []);
+      setRestoreRows(rows);
+    } catch {
+      setImportStatus({ message: 'This watchlist restore link is invalid.', error: true });
+    }
+  }, []);
+
+  async function importStocks(readRows) {
     setImporting(true);
     setImportStatus(null);
     try {
-      if (file.size > 24_000) throw new Error('Choose a watchlist JSON file under 24 KB.');
-      let rows;
-      try { rows = JSON.parse(await file.text()); }
-      catch { throw new Error('Choose a valid watchlist JSON file.'); }
+      const rows = await readRows();
       const result = account ? await api('/stocks/import', token, {
         method: 'POST', body: JSON.stringify(rows),
       }) : planImport(rows, stocks);
       const next = [...stocks, ...result.added];
       if (!account) localStorage.setItem(localKey, JSON.stringify(next));
       setStocks(next);
+      setRestoreRows(null);
       setImportStatus({ message: 'Imported ' + result.added.length + ' stocks. Skipped ' + result.skipped + ' already on your watchlist.' });
     } catch (error) { setImportStatus({ message: error.message, error: true }); }
     finally { setImporting(false); }
+  }
+
+  function importFile(event) {
+    const file = event.target.files?.[0];
+    event.target.value = '';
+    if (!file) return;
+    importStocks(async () => {
+      if (file.size > 24_000) throw new Error('Choose a watchlist JSON file under 24 KB.');
+      try { return JSON.parse(await file.text()); }
+      catch { throw new Error('Choose a valid watchlist JSON file.'); }
+    });
   }
   async function save(row) {
     const saved = account ? await api('/stocks/' + row.section + '/' + row.row_position, token, {
@@ -408,25 +430,11 @@ function App() {
   };
 
   return <>
-    <header className="topbar">
-      <div className="shell top-inner">
-        <a className="identity" href={appBase.href} aria-label="Multibagger Stocks Tracker home">
-          <span className="brand-mark"><TrendingUp size={24} /></span>
-          <span className="brand-copy"><strong><span>Multibagger</span> Stocks Tracker</strong><small>Trade together, achieve together</small></span>
-        </a>
-        <div className="header-actions">
-          <span className="market-pill"><i className={open && online ? 'live-dot' : ''} />{label}</span>
-          <button className="button account" onClick={onAccount} disabled={importing || (Boolean(auth) && session === undefined)}>
-            <LogIn size={16} />{account ? 'Sign out' : 'Sign in'}
-          </button>
-        </div>
-      </div>
-    </header>
     <main className="shell main">
       <section className="hero">
         <div className="hero-content">
           <div className="hero-label"><Activity size={15} /> NSE WATCHLIST</div>
-          <h1><span>Multibagger</span><br />Stocks Tracker</h1>
+          <h1><span>Multibagger</span> Stocks Tracker</h1>
           <p>Trade together, achieve together</p>
         </div>
         <div className="hero-chart" aria-hidden="true">
@@ -450,6 +458,18 @@ function App() {
       <div className="feed-status" role="status"><span><i className={open && online && !quoteError ? 'live-dot' : ''} />{label} · {dataLabel}</span>
         <span className="feed-currency">Prices in INR</span></div>
       {stockError && <p className="notice error" role="alert">{stockError} <button onClick={() => setRevision(value => value + 1)}>Retry <ArrowRight size={13} /></button></p>}
+      {restoreRows && <div className="notice restore-watchlist">
+        <span>Your watchlist is ready to restore.</span>
+        <button className="button primary" disabled={loading || importing || !!stockError || (!!account && !online)}
+          onClick={() => importStocks(() => restoreRows)}>Restore {restoreRows.length} stocks</button>
+      </div>}
+      {!restoreRows && !loading && !stockError && visible.length === 0 && <div className="notice restore-watchlist">
+        <span>This browser has an empty watchlist.</span>
+        <button className="button" disabled={importing || (!!account && !online)}
+          onClick={() => importInput.current.click()}>Import watchlist</button>
+      </div>}
+      {importStatus && <p className={'notice ' + (importStatus.error ? 'error' : '')}
+        role={importStatus.error ? 'alert' : 'status'}>{importStatus.message}</p>}
       <div className="horizons">
         {horizons.map(horizon => <Horizon key={horizon.id} horizon={horizon}
           rows={visible.filter(row => row.section === horizon.id)} quotes={displayQuotes} expanded={expanded[horizon.id] === true}
@@ -461,12 +481,12 @@ function App() {
         {install ? <button className="button install" onClick={async () => { await install.prompt(); setInstall(null); }}>
           Install app <ArrowUpRight size={15} /></button> :
           <span><CircleHelp size={15} /> Add to Home Screen from your browser</span>}
-        <input type="file" accept=".json,application/json" ref={importInput} onChange={importStocks} hidden />
+        <input type="file" accept=".json,application/json" ref={importInput} onChange={importFile} hidden />
         <button type="button" className="footer-import"
           disabled={loading || importing || !!stockError || (!!account && !online)}
           onClick={() => importInput.current.click()}><Upload size={14} /> Import watchlist</button>
-        {importStatus && <p className={'notice ' + (importStatus.error ? 'error' : '')}
-          role={importStatus.error ? 'alert' : 'status'}>{importStatus.message}</p>}
+        {auth && <button type="button" className="footer-import" onClick={onAccount}
+          disabled={importing || session === undefined}><LogIn size={14} />{account ? 'Sign out' : 'Sign in'}</button>}
       </footer>
     </main>
     {selection && <EditDialog selection={selection} onClose={() => setSelection(null)} onSave={save} onDelete={remove} />}
