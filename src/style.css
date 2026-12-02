@@ -31,7 +31,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, .table-scroll:focus-
 .hero {
   position: relative; isolation: isolate;
   display: flex; align-items: center; min-height: 132px; padding: 12px 15px;
-  border: 1px solid #2a4462; border-radius: 17px; background-color: #081526;
+  border: 1px solid #28415d; border-radius: 17px; background-color: #0a192b;
   box-shadow: inset 0 1px #80baff23, 0 8px 26px #071d3940;
 }
 .hero::before, .hero::after { content: ""; position: absolute; pointer-events: none; }
@@ -39,10 +39,15 @@ button:focus-visible, a:focus-visible, input:focus-visible, .table-scroll:focus-
   z-index: -2; inset: 3.5% 8px 3.5% auto; aspect-ratio: 1350 / 648;
   background: url('/watchlist-blue-chart.png') center / contain no-repeat;
   clip-path: inset(0 0 0 1.6%);
+  filter: grayscale(1) brightness(.82) contrast(1.18) sepia(1) hue-rotate(168deg) saturate(1.35);
+  mix-blend-mode: screen;
+  mask-image: linear-gradient(90deg, transparent 2%, #000 26%, #000 94%, transparent),
+    linear-gradient(180deg, transparent, #000 12%, #000 86%, transparent);
+  mask-composite: intersect;
 }
 .hero::after {
   z-index: -1; inset: 0; border-radius: inherit;
-  background: linear-gradient(90deg, #07101ff5 0%, #07101fc9 33%, #07101f30 68%, #07101f10 100%);
+  background: linear-gradient(90deg, #0a192bf2 0%, #0a192bb0 33%, #0a192b20 68%, #0a192b08 100%);
 }
 .hero-content { max-width: 100%; }
 .hero-label { display: inline-flex; align-items: center; gap: 7px; color: #f5d38c; font-size: 10px; font-weight: 800; letter-spacing: .14em; background: #211b13; border: 1px solid #584528; border-radius: 5px; padding: 5px 8px; }
