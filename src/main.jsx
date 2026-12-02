@@ -8,6 +8,7 @@ import {
 } from 'lucide-react';
 import { companies, horizons, removeLegacySamples } from './data';
 import { cleanStock, planImport, slots } from '../shared/watchlist';
+import publicWatchlist from './public-watchlist.json';
 import './style.css';
 
 const url = import.meta.env.VITE_SUPABASE_URL;
@@ -22,7 +23,8 @@ const tableColumns = [
   ['Target', 'Target'], ['Stop Loss', 'Stop Loss'],
 ];
 const iconByHorizon = { long: Layers3, mid: Target, short: Zap };
-const localKey = 'multibagger:watchlist';
+const localKey = 'multibagger:watchlist:v2';
+const previousLocalKey = 'multibagger:watchlist';
 const legacyLocalKey = 'multibagger:demo';
 
 function read(key, fallback) {
@@ -34,7 +36,18 @@ function write(key, data) {
   catch { /* Storage may be unavailable in private browsing. */ }
 }
 function readLocalStocks() {
-  return read(localKey, removeLegacySamples(read(legacyLocalKey, [])));
+  const saved = read(localKey, null);
+  if (Array.isArray(saved)) return saved;
+
+  const existing = read(previousLocalKey, removeLegacySamples(read(legacyLocalKey, [])));
+  const restored = Array.isArray(existing) ? existing : [];
+  const defaults = horizons.flatMap(({ id }) => {
+    const rows = restored.filter(row => row.section === id);
+    const freeSlots = slots.filter(slot => !rows.some(row => row.row_position === slot)).length;
+    return publicWatchlist.filter(row => row.section === id &&
+      !restored.some(savedRow => savedRow.symbol === row.symbol)).slice(0, freeSlots);
+  });
+  return defaults.length ? [...restored, ...planImport(defaults, restored).added] : restored;
 }
 async function api(path, token, options = {}) {
   const response = await fetch(apiOrigin + '/api' + path, {
@@ -313,7 +326,9 @@ function App() {
     setSelection(null);
     setStockError('');
     if (!account) {
-      setStocks(readLocalStocks());
+      const localStocks = readLocalStocks();
+      write(localKey, localStocks);
+      setStocks(localStocks);
       setStocksFor(undefined);
       setLoading(false);
       return;

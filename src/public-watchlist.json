@@ -1,0 +1,7 @@
+[
+  {"section":"long","symbol":"SAILIFE","entry_price":1755,"entry_note":"₹1,720–1,790; add level ₹1,440","target":2400,"extra_targets":[2900,3600,5000],"stop_loss":1118,"time_frame":"1+ years"},
+  {"section":"long","symbol":"MINDACORP","entry_price":700,"entry_note":"₹680–720","target":912,"extra_targets":[1242,1498,1700],"stop_loss":420,"time_frame":"1+ years"},
+  {"section":"long","symbol":"ETERNAL","entry_price":350,"entry_note":"₹340–360","target":498,"extra_targets":[600,750,900],"stop_loss":220,"time_frame":"1+ years"},
+  {"section":"mid","symbol":"KTKBANK","entry_price":346,"entry_note":"₹344–348","target":378,"extra_targets":[400,430,489],"stop_loss":312,"time_frame":"1–6 months"},
+  {"section":"mid","symbol":"KFINTECH","entry_price":999,"entry_note":"Only above ₹999 if the price sustains","target":1050,"extra_targets":[1110,1188,1270],"stop_loss":null,"time_frame":"Mid Term (unspecified)"}
+]

@@ -29,7 +29,7 @@ npm run dev:api
 npm run dev
 ```
 
-Open [http://localhost:5173](http://localhost:5173). Vite proxies the API to port 3001. If you change the local API port, update the proxy in `vite.config.js`. The signed-out watchlist keeps edits in that browser and tries to load delayed quotes from the API. Signed-in accounts start with an empty database-backed watchlist.
+Open [http://localhost:5173](http://localhost:5173). Vite proxies the API to port 3001. If you change the local API port, update the proxy in `vite.config.js`. The signed-out watchlist starts with the five public entries from `src/public-watchlist.json` and keeps edits in that browser and tries to load delayed quotes from the API. Signed-in accounts start with an empty database-backed watchlist.
 
 To test the production build and home-screen installation locally:
 
