@@ -22,24 +22,3 @@ export const companies = {
 };
 companies['M&M'] = companies.M_M;
 delete companies.M_M;
-
-const legacyDemo = [
-  ['long', 'RELIANCE', 1290, 1550, 1160, '2 years'],
-  ['long', 'TCS', 3050, 3800, 2750, '3 years'],
-  ['long', 'HDFCBANK', 920, 1150, 830, '2 years'],
-  ['long', 'INFY', 1460, 1850, 1320, '18 months'],
-  ['mid', 'SBIN', 830, 1060, 750, '6 months'],
-  ['mid', 'ITC', 410, 490, 375, '9 months'],
-  ['short', 'TATASTEEL', 156, 178, 149, '1 month'],
-];
-
-const legacyDemoStocks = legacyDemo.map(([section, symbol, entry_price, target, stop_loss, time_frame], i) => ({
-  section, symbol, entry_price, target, stop_loss, time_frame,
-  row_position: legacyDemo.slice(0, i + 1).filter(row => row[0] === section).length,
-}));
-
-// Previous versions seeded browser storage with these exact rows.
-export function removeLegacySamples(rows) {
-  return rows.filter(row => row.entry_note || row.extra_targets?.length ||
-    !legacyDemoStocks.some(sample => Object.entries(sample).every(([key, value]) => row[key] === value)));
-}

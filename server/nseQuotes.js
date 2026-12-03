@@ -28,7 +28,8 @@ export async function nseQuotes(symbols) {
         const tradeTime = stock.latestTimestamp;
         const updatedAt = typeof tradeTime === 'string' && /^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}$/.test(tradeTime)
           ? tradeTime.replace(' ', 'T') + '+05:30' : payload.updatedAt;
-        quotes.push({ symbol, price: stock.lastTradedPrice, previousClose: stock.preClosePrice, updatedAt });
+        if (!Number.isFinite(stock.lastTradedPrice) || stock.lastTradedPrice <= 0 || !Number.isFinite(Date.parse(updatedAt))) continue;
+        quotes.push({ symbol, source: 'NSE official', price: stock.lastTradedPrice, previousClose: stock.preClosePrice, updatedAt });
       } catch {
         // Keep the remaining symbols available if NSE rejects or times out on one.
       }

@@ -1,62 +1,26 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
-import { createClient } from '@supabase/supabase-js';
 import {
   Activity, ArrowDown, ArrowRight, ArrowUp, ArrowUpRight, CandlestickChart,
-  ChevronDown, CircleHelp, Layers3, LockKeyhole, LogIn, Plus, Pencil,
-  ShieldCheck, Target, Upload, X, Zap,
+  ChevronDown, CircleHelp, Layers3, LogIn, Plus, Pencil,
+  ShieldCheck, Target, X, Zap,
 } from 'lucide-react';
-import { companies, horizons, removeLegacySamples } from './data';
+import { companies, horizons } from './data';
 import { cleanStock, planImport, slots } from '../shared/watchlist';
 import publicWatchlist from './public-watchlist.json';
 import './style.css';
 
-const url = import.meta.env.VITE_SUPABASE_URL;
-const key = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY;
 const appBase = new URL(import.meta.env.BASE_URL, location.origin);
 const apiOrigin = (import.meta.env.VITE_API_ORIGIN || '').replace(/\/$/, '');
 const apiEnabled = import.meta.env.VITE_STATIC_HOST !== 'true' || Boolean(apiOrigin);
-const auth = apiEnabled && url && key ? createClient(url, key) : null;
 const rupees = new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR' });
 const tableColumns = [
   ['Stock Name', 'Stock'], ['LTP', 'LTP'], ['Entry Price', 'Entry'],
   ['Target', 'Target'], ['Stop Loss', 'Stop Loss'],
 ];
 const iconByHorizon = { long: Layers3, mid: Target, short: Zap };
-const localKey = 'multibagger:watchlist:v3';
-const previousLocalKey = 'multibagger:watchlist';
-const legacyLocalKey = 'multibagger:demo';
-
-function read(key, fallback) {
-  try { return JSON.parse(localStorage.getItem(key)) ?? fallback; }
-  catch { return fallback; }
-}
-function write(key, data) {
-  try { localStorage.setItem(key, JSON.stringify(data)); }
-  catch { /* Storage may be unavailable in private browsing. */ }
-}
-function readLocalStocks() {
-  const saved = read(localKey, null);
-  if (Array.isArray(saved)) return saved;
-
-  const prior = read('multibagger:watchlist:v2', null);
-  if (Array.isArray(prior)) {
-    const original = publicWatchlist.find(row => row.symbol === 'SAILIFE');
-    return prior.map(row => row.symbol === original.symbol && row.section === original.section &&
-      Number(row.target) === original.target && !row.extra_targets?.length
-      ? { ...row, extra_targets: original.extra_targets } : row);
-  }
-
-  const existing = read(previousLocalKey, removeLegacySamples(read(legacyLocalKey, [])));
-  const restored = Array.isArray(existing) ? existing : [];
-  const defaults = horizons.flatMap(({ id }) => {
-    const rows = restored.filter(row => row.section === id);
-    const freeSlots = slots.filter(slot => !rows.some(row => row.row_position === slot)).length;
-    return publicWatchlist.filter(row => row.section === id &&
-      !restored.some(savedRow => savedRow.symbol === row.symbol)).slice(0, freeSlots);
-  });
-  return defaults.length ? [...restored, ...planImport(defaults, restored).added] : restored;
-}
+const initialStocks = planImport(publicWatchlist, []).added;
+const entryNumber = new Intl.NumberFormat('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 async function api(path, token, options = {}) {
   const response = await fetch(apiOrigin + '/api' + path, {
     ...options,
@@ -186,41 +150,38 @@ function EditDialog({ selection, onClose, onSave, onDelete }) {
   </Dialog>;
 }
 
-function SignIn({ onClose }) {
-  const [message, setMessage] = useState('');
-  const [error, setError] = useState(false);
+function SignIn({ onClose, onSignIn }) {
+  const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
-  async function signIn(email) {
+
+  async function submit(event) {
+    event.preventDefault();
+    const { username, password } = Object.fromEntries(new FormData(event.currentTarget));
     setBusy(true);
-    setError(false);
-    setMessage('');
+    setError('');
     try {
-      const redirect = appBase.href;
-      const result = email
-        ? await auth.auth.signInWithOtp({ email, options: { emailRedirectTo: redirect } })
-        : await auth.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: redirect } });
-      if (result.error) throw result.error;
-      if (email) setMessage('Check your inbox for a sign-in link.');
-    } catch (problem) {
-      setError(true);
-      setMessage(problem.message);
-    } finally { setBusy(false); }
+      const session = await api('/admin/session', null, {
+        method: 'POST', body: JSON.stringify({ username, password }),
+      });
+      onSignIn(session);
+    } catch (failure) {
+      setError(failure.message);
+    } finally {
+      setBusy(false);
+    }
   }
-  return <Dialog title="Sign in" onClose={onClose} busy={busy}>
-    <p className="dialog-note">Access your private watchlist on any device.</p>
-    {auth ? <form onSubmit={event => {
-      event.preventDefault();
-      signIn(new FormData(event.currentTarget).get('email'));
-    }}>
-      <label>Email address<input required autoFocus type="email" name="email" autoComplete="email" placeholder="you@example.com" /></label>
-      <button className="button primary full" disabled={busy}>Email me a sign-in link</button>
-      <button className="button full" type="button" disabled={busy} onClick={() => signIn()}>Continue with Google</button>
-      {message && <p role={error ? 'alert' : 'status'} className={'notice ' + (error ? 'error' : '')}>{message}</p>}
-    </form> : <p className="notice">Connect the API and Supabase using the README to enable email and Google sign-in.</p>}
+
+  return <Dialog title="Admin sign in" onClose={onClose} busy={busy}>
+    {apiEnabled ? <form onSubmit={submit}>
+      <label>Username<input required name="username" autoComplete="username" /></label>
+      <label>Password<input required name="password" type="password" autoComplete="current-password" /></label>
+      <button className="button primary full" disabled={busy}>{busy ? 'Signing in…' : 'Sign in'}</button>
+      {error && <p role="alert" className="notice error">{error}</p>}
+    </form> : <p className="notice">Admin sign-in becomes available when the quote and storage server is connected.</p>}
   </Dialog>;
 }
 
-function Horizon({ horizon, rows, quotes, expanded, onToggle, onSelect, loading, disabled }) {
+function Horizon({ horizon, rows, quotes, expanded, onToggle, onSelect, canEdit, disabled }) {
   const Icon = iconByHorizon[horizon.id];
   return <section className="horizon">
     <h3><button className="horizon-heading" onClick={onToggle} aria-expanded={expanded}
@@ -240,26 +201,28 @@ function Horizon({ horizon, rows, quotes, expanded, onToggle, onSelect, loading,
                 <span className="column-full">{label}</span>
                 <span className="column-compact" aria-hidden="true">{compact}</span>
               </th>)}</tr></thead>
-            <tbody>{slots.map(position => {
+            <tbody>{(canEdit ? slots : rows.map(row => row.row_position).sort((a, b) => a - b)).map(position => {
               const row = rows.find(item => item.row_position === position);
               const quote = row && quotes[row.symbol];
               const price = quote?.price;
               const state = price >= Number(row?.target) ? 'hit-target' : row?.stop_loss != null && price <= Number(row.stop_loss) ? 'hit-stop' : '';
               return <tr key={position} className={row ? state : 'empty-row'}>
-                <th scope="row"><button className={'row-button ' + (row ? 'filled' : '')} disabled={loading || disabled}
+                <th scope="row">{canEdit ? <button className={'row-button ' + (row ? 'filled' : '')} disabled={disabled}
                   onClick={() => onSelect({ horizon, position, row })}
                   aria-label={row ? 'Edit ' + row.symbol : 'Add stock in slot ' + position}>
-                  {loading ? <span className="skeleton" /> : row ? <>
+                  {row ? <>
                     <span className="ticker-icon"><CandlestickChart size={16} /></span>
-                    <span className="ticker-label"><strong>{row.symbol}</strong><small>{companies[row.symbol] || 'NSE equity'}</small>
-                    </span>
+                    <span className="ticker-label"><strong>{row.symbol}</strong><small>{companies[row.symbol] || 'NSE equity'}</small></span>
                     <Pencil className="row-pencil" size={14} />
                   </> : <><span className="slot-icon"><Plus size={16} /></span><span>Add stock</span></>}
-                </button></th>
+                </button> : <div className="row-button filled">
+                  <span className="ticker-icon"><CandlestickChart size={16} /></span>
+                  <span className="ticker-label"><strong>{row.symbol}</strong><small>{companies[row.symbol] || 'NSE equity'}</small></span>
+                </div>}</th>
                 <td>{price ? <><PriceAmount value={price} /><Percent value={change(price, quote.previousClose)} arrows />
                   {quote.stale && <small className="muted">Cached</small>}</> : <span className="dash">—</span>}</td>
                 <td>{row ? <>
-                  <span className="entry-range">{row.entry_note?.replace(/;\s*add level\b.*$/i, '') || rupees.format(row.entry_price)}</span>
+                  <span className="entry-range">{row.entry_note?.replace(/;\s*add level\b.*$/i, '').replaceAll('₹', '') || entryNumber.format(row.entry_price)}</span>
                   <Percent value={change(price, row.entry_price)} />
                 </> : <span className="dash">—</span>}</td>
                 <td>{row ? <>
@@ -271,7 +234,9 @@ function Horizon({ horizon, rows, quotes, expanded, onToggle, onSelect, loading,
                 </> : <span className="dash">—</span>}</td>
                 <td>{row?.stop_loss != null ? <><PriceAmount value={row.stop_loss} /><Percent value={change(Number(row.stop_loss), row.entry_price)} /></> : <span className="dash">—</span>}</td>
               </tr>;
-            })}</tbody>
+            })}
+            {!canEdit && !rows.length && <tr><td colSpan={5} className="empty-section">No stocks in this section.</td></tr>}
+            </tbody>
           </table>
         </div>
       </div>
@@ -280,28 +245,21 @@ function Horizon({ horizon, rows, quotes, expanded, onToggle, onSelect, loading,
 }
 
 function App() {
-  const [session, setSession] = useState(undefined);
-  const [stocks, setStocks] = useState(readLocalStocks);
-  const [stocksFor, setStocksFor] = useState(undefined);
+  const [session, setSession] = useState(null);
+  const [stocks, setStocks] = useState(initialStocks);
+  const [sharedLoaded, setSharedLoaded] = useState(false);
   const [expanded, setExpanded] = useState({});
   const [selection, setSelection] = useState(null);
   const [signIn, setSignIn] = useState(false);
   const [online, setOnline] = useState(navigator.onLine);
-  const [loadingRows, setLoading] = useState(Boolean(auth));
   const [stockError, setStockError] = useState('');
   const [quotes, setQuotes] = useState(null);
   const [quoteError, setQuoteError] = useState(false);
   const [revision, setRevision] = useState(0);
   const [install, setInstall] = useState(null);
-  const [importing, setImporting] = useState(false);
-  const [importStatus, setImportStatus] = useState(null);
-  const [restoreRows, setRestoreRows] = useState(null);
-  const importInput = useRef(null);
-  const account = session?.user.id;
-  const token = session?.access_token;
-  const loading = loadingRows || stocksFor !== account;
-  const visible = loading ? [] : stocks;
-  const isLocal = !account && !loading;
+  const token = session?.token;
+  const canEdit = Boolean(token);
+  const visible = stocks;
   const symbolString = [...new Set(visible.map(row => row.symbol))].sort().join(',');
   const displayQuotes = quotes?.bySymbol || {};
   const updates = visible.map(row => displayQuotes[row.symbol]?.updatedAt).filter(Boolean).sort();
@@ -313,13 +271,13 @@ function App() {
     open === false && latest ? 'Last available close' : quotes?.provider || 'Delayed market data';
 
   useEffect(() => {
-    if (!auth) { setSession(null); return; }
-    const { data } = auth.auth.onAuthStateChange((event, next) => {
-      setSession(next);
-      if (next) setSignIn(false);
-    });
-    return () => data.subscription.unsubscribe();
-  }, []);
+    if (!session) return;
+    const expiry = setTimeout(() => {
+      setSession(null);
+      setSelection(null);
+    }, Math.max(0, session.expiresAt - Date.now()));
+    return () => clearTimeout(expiry);
+  }, [session]);
 
   useEffect(() => {
     const update = () => setOnline(navigator.onLine);
@@ -335,27 +293,21 @@ function App() {
   }, []);
 
   useEffect(() => {
-    if (auth && session === undefined) return;
-    setSelection(null);
-    setStockError('');
-    if (!account) {
-      const localStocks = readLocalStocks();
-      write(localKey, localStocks);
-      setStocks(localStocks);
-      setStocksFor(undefined);
-      setLoading(false);
-      return;
-    }
+    if (!apiEnabled || !online) return;
     const controller = new AbortController();
-    setLoading(true);
-    setStocks([]);
-    setStocksFor(account);
-    api('/stocks', token, { signal: controller.signal })
-      .then(rows => { if (!controller.signal.aborted) setStocks(rows); }).catch(problem => {
-        if (!controller.signal.aborted) setStockError(problem.message);
-      }).finally(() => { if (!controller.signal.aborted) setLoading(false); });
+    api('/stocks', null, { signal: controller.signal })
+      .then(rows => {
+        if (!controller.signal.aborted) {
+          setStocks(rows);
+          setSharedLoaded(true);
+          setStockError('');
+        }
+      })
+      .catch(() => {
+        if (!controller.signal.aborted) setStockError('Shared watchlist unavailable. Showing the last available list.');
+      });
     return () => controller.abort();
-  }, [account, revision, session === undefined]);
+  }, [online, revision]);
 
   useEffect(() => {
     if (!apiEnabled || !online) return;
@@ -388,77 +340,27 @@ function App() {
   function toggle(id, defaultOpen) {
     setExpanded(current => ({ ...current, [id]: !(current[id] ?? defaultOpen) }));
   }
-  useEffect(() => {
-    function readRestoreLink() {
-      const prefix = '#restore-watchlist=';
-      if (!location.hash.startsWith(prefix)) return;
-      const encoded = location.hash.slice(prefix.length);
-      history.replaceState(history.state, '', location.pathname + location.search);
-      try {
-        if (encoded.length > 32_000) throw new Error();
-        const rows = JSON.parse(decodeURIComponent(encoded));
-        planImport(rows, []);
-        setImportStatus(null);
-        setRestoreRows(rows);
-      } catch {
-        setRestoreRows(null);
-        setImportStatus({ message: 'This watchlist restore link is invalid.', error: true });
-      }
-    }
-
-    readRestoreLink();
-    window.addEventListener('hashchange', readRestoreLink);
-    return () => window.removeEventListener('hashchange', readRestoreLink);
-  }, []);
-
-  async function importStocks(readRows) {
-    setImporting(true);
-    setImportStatus(null);
-    try {
-      const rows = await readRows();
-      const result = account ? await api('/stocks/import', token, {
-        method: 'POST', body: JSON.stringify(rows),
-      }) : planImport(rows, stocks);
-      const next = [...stocks, ...result.added];
-      if (!account) localStorage.setItem(localKey, JSON.stringify(next));
-      setStocks(next);
-      setRestoreRows(null);
-      setImportStatus({ message: 'Imported ' + result.added.length + ' stocks. Skipped ' + result.skipped + ' already on your watchlist.' });
-    } catch (error) { setImportStatus({ message: error.message, error: true }); }
-    finally { setImporting(false); }
-  }
-
-  function importFile(event) {
-    const file = event.target.files?.[0];
-    event.target.value = '';
-    if (!file) return;
-    importStocks(async () => {
-      if (file.size > 24_000) throw new Error('Choose a watchlist JSON file under 24 KB.');
-      try { return JSON.parse(await file.text()); }
-      catch { throw new Error('Choose a valid watchlist JSON file.'); }
-    });
-  }
   async function save(row) {
-    const saved = account ? await api('/stocks/' + row.section + '/' + row.row_position, token, {
+    const saved = await api('/stocks/' + row.section + '/' + row.row_position, token, {
       method: 'PUT', body: JSON.stringify(row),
-    }) : row;
-    const next = [...stocks.filter(item => item.section !== row.section || item.row_position !== row.row_position), saved];
-    if (!account) write(localKey, next);
-    setStocks(next);
+    });
+    setStocks(current => [...current.filter(item =>
+      item.section !== row.section || item.row_position !== row.row_position), saved]);
     setSelection(null);
   }
+
   async function remove(section, position) {
-    if (account) await api('/stocks/' + section + '/' + position, token, { method: 'DELETE' });
-    const next = stocks.filter(item => item.section !== section || item.row_position !== position);
-    if (!account) write(localKey, next);
-    setStocks(next);
+    await api('/stocks/' + section + '/' + position, token, { method: 'DELETE' });
+    setStocks(current => current.filter(item => item.section !== section || item.row_position !== position));
     setSelection(null);
   }
-  const onAccount = async () => {
-    if (!account) { setSignIn(true); return; }
-    const { error } = await auth.auth.signOut();
-    if (error) setStockError(error.message);
-  };
+
+  function onAccount() {
+    if (!token) { setSignIn(true); return; }
+    setSession(null);
+    setSelection(null);
+    api('/admin/session', token, { method: 'DELETE' }).catch(() => {});
+  }
 
   return <>
     <main className="shell main">
@@ -473,36 +375,24 @@ function App() {
       <section className="watch-heading" aria-labelledby="watchlist-heading">
         <div>
           <h2 id="watchlist-heading">My Watchlist</h2>
-          {account && <p><LockKeyhole size={13} /> Private watchlist</p>}
+          {canEdit && <p>Admin mode</p>}
         </div>
         <div className="tracked-count">
           <span>Tracked stocks</span>
-          <strong>{loading ? '—' : visible.length}<small> / 30</small></strong>
+          <strong>{visible.length}<small> / 30</small></strong>
         </div>
       </section>
       <div className="feed-status" role="status"><span><i className={open && online && !quoteError ? 'live-dot' : ''} />{label} · {dataLabel}</span>
         <span className="feed-currency">Prices in INR</span></div>
       {stockError && <p className="notice error" role="alert">{stockError} <button onClick={() => setRevision(value => value + 1)}>Retry <ArrowRight size={13} /></button></p>}
-      {restoreRows && <div className="notice restore-watchlist">
-        <span>Your watchlist is ready to restore.</span>
-        <button className="button primary" disabled={loading || importing || !!stockError || (!!account && !online)}
-          onClick={() => importStocks(() => restoreRows)}>Restore {restoreRows.length} stocks</button>
-      </div>}
-      {!restoreRows && !loading && !stockError && visible.length === 0 && <div className="notice restore-watchlist">
-        <span>This browser has an empty watchlist.</span>
-        <button className="button" disabled={importing || (!!account && !online)}
-          onClick={() => importInput.current.click()}>Import watchlist</button>
-      </div>}
-      {importStatus && <p className={'notice ' + (importStatus.error ? 'error' : '')}
-        role={importStatus.error ? 'alert' : 'status'}>{importStatus.message}</p>}
       <div className="horizons">
         {horizons.map(horizon => {
           const rows = visible.filter(row => row.section === horizon.id);
-          const defaultOpen = isLocal && horizon.id !== 'mid' && rows.length > 0;
+          const defaultOpen = horizon.id !== 'mid' && rows.length > 0;
           return <Horizon key={horizon.id} horizon={horizon}
             rows={rows} quotes={displayQuotes} expanded={expanded[horizon.id] ?? defaultOpen}
-            onToggle={() => toggle(horizon.id, defaultOpen)} onSelect={setSelection} loading={loading}
-            disabled={importing || Boolean(stockError) || (!!account && !online)} />;
+            onToggle={() => toggle(horizon.id, defaultOpen)} onSelect={setSelection} canEdit={canEdit}
+            disabled={!sharedLoaded || Boolean(stockError) || !online} />;
         })}
       </div>
       <footer>
@@ -510,16 +400,13 @@ function App() {
         {install ? <button className="button install" onClick={async () => { await install.prompt(); setInstall(null); }}>
           Install app <ArrowUpRight size={15} /></button> :
           <span><CircleHelp size={15} /> Add to Home Screen from your browser</span>}
-        <input type="file" accept=".json,application/json" ref={importInput} onChange={importFile} hidden />
-        <button type="button" className="footer-import"
-          disabled={loading || importing || !!stockError || (!!account && !online)}
-          onClick={() => importInput.current.click()}><Upload size={14} /> Import watchlist</button>
-        {auth && <button type="button" className="footer-import" onClick={onAccount}
-          disabled={importing || session === undefined}><LogIn size={14} />{account ? 'Sign out' : 'Sign in'}</button>}
+        <button type="button" className="footer-import" onClick={onAccount}>
+          <LogIn size={14} />{canEdit ? 'Admin sign out' : 'Admin sign in'}
+        </button>
       </footer>
     </main>
-    {selection && <EditDialog selection={selection} onClose={() => setSelection(null)} onSave={save} onDelete={remove} />}
-    {signIn && <SignIn onClose={() => setSignIn(false)} />}
+    {canEdit && selection && <EditDialog selection={selection} onClose={() => setSelection(null)} onSave={save} onDelete={remove} />}
+    {signIn && <SignIn onClose={() => setSignIn(false)} onSignIn={next => { setSession(next); setSignIn(false); }} />}
   </>;
 }
 

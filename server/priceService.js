@@ -51,6 +51,7 @@ async function yahooBatch(symbols) {
     const useMeta = date === latest.date && Number.isFinite(meta?.regularMarketPrice);
     return [{
       symbol: row.symbol.replace(/\.NS$/, ''),
+      source: 'Yahoo Finance',
       price: useMeta ? meta.regularMarketPrice : latest.price,
       previousClose: useMeta && Number.isFinite(meta.previousClose) ? meta.previousClose : previous?.price ?? null,
       updatedAt: new Date((useMeta ? meta.regularMarketTime : latest.time) * 1000).toISOString(),
@@ -60,7 +61,12 @@ async function yahooBatch(symbols) {
 
 async function providerBatch(symbols) {
   if (!process.env.QUOTE_PROVIDER_URL) {
-    return process.env.QUOTE_SOURCE === 'yahoo' ? yahooBatch(symbols) : nseQuotes(symbols);
+    if (process.env.QUOTE_SOURCE === 'yahoo') return yahooBatch(symbols);
+    const primary = await nseQuotes(symbols);
+    const missing = symbols.filter(symbol => !primary.some(quote => quote.symbol === symbol));
+    if (!missing.length) return primary;
+    const fallback = await yahooBatch(missing).catch(() => []);
+    return [...primary, ...fallback];
   }
   const url = new URL(process.env.QUOTE_PROVIDER_URL);
   url.searchParams.set('symbols', symbols.join(','));
@@ -112,10 +118,13 @@ export async function getQuotes(symbols) {
     pending.add(task);
   }
   await Promise.all(pending);
+  const usedSources = new Set(requested.map(symbol => cache.get(symbol)?.quote?.source));
+  const yahooOnly = usedSources.has('Yahoo Finance') && !usedSources.has('NSE official');
+  const mixed = usedSources.has('Yahoo Finance') && usedSources.has('NSE official');
   return {
     marketOpen: open,
-    provider: process.env.QUOTE_PROVIDER_URL ? 'Configured provider' : process.env.QUOTE_SOURCE === 'yahoo'
-      ? 'Yahoo Finance · delayed' : 'NSE official · delayed 1–3 min',
+    provider: process.env.QUOTE_PROVIDER_URL ? 'Configured provider' : mixed ? 'NSE and Yahoo Finance · delayed' :
+      yahooOnly || process.env.QUOTE_SOURCE === 'yahoo' ? 'Yahoo Finance · delayed' : 'NSE official · delayed 1–3 min',
     incomplete: requested.some(symbol => !cache.get(symbol)?.quote || cache.get(symbol)?.stale),
     quotes: requested.flatMap(symbol => {
       const item = cache.get(symbol);

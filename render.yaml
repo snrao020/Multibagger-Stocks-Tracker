@@ -11,3 +11,9 @@ services:
         value: 22
       - key: FRONTEND_ORIGIN
         value: https://snrao020.github.io
+      - key: SUPABASE_URL
+        sync: false
+      - key: SUPABASE_SERVICE_ROLE_KEY
+        sync: false
+      - key: ADMIN_PASSWORD
+        sync: false
