@@ -2,7 +2,8 @@ import express from 'express';
 import { createClient } from '@supabase/supabase-js';
 import { fileURLToPath } from 'node:url';
 import { getQuotes } from './priceService.js';
-import { cleanStock, sections, symbolPattern } from '../shared/watchlist.js';
+import { cleanStock, planImport, sections, symbolPattern } from '../shared/watchlist.js';
+import bundledWatchlist from '../src/public-watchlist.json' with { type: 'json' };
 
 import { registerAdmin, requireAdmin } from './admin.js';
 
@@ -76,7 +77,8 @@ app.get('/api/symbols', async (req, res) => {
   }
 });
 
-app.get('/api/stocks', requireDatabase, async (req, res) => {
+app.get('/api/stocks', async (req, res) => {
+  if (!database) return res.json(planImport(bundledWatchlist, []).added);
   const { data, error } = await table().select('*').order('row_position');
   if (error) return res.status(502).json({ error: 'Could not load the shared watchlist.' });
   res.json(data);
