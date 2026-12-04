@@ -172,6 +172,7 @@ function SignIn({ onClose, onSignIn }) {
   }
 
   return <Dialog title="Sign in" onClose={onClose} busy={busy}>
+    <p className="dialog-note">Only admin can sign in</p>
     {apiEnabled ? <form onSubmit={submit}>
       <label>Username<input required name="username" autoComplete="username" /></label>
       <label>Password<input required name="password" type="password" autoComplete="current-password" /></label>

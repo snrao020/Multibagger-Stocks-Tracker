@@ -50,7 +50,12 @@ button:focus-visible, a:focus-visible, input:focus-visible, .table-scroll:focus-
   background: linear-gradient(90deg, #0a192bf2 0%, #0a192bb0 33%, #0a192b20 68%, #0a192b08 100%);
 }
 .hero-content { max-width: 100%; }
-.hero-sign-in { margin-bottom: 7px; color: #f5d38c; border-color: #584528; background: #211b13; }
+.hero-sign-in {
+  position: relative; top: -4px; min-height: 34px; margin-bottom: 7px;
+  padding-inline: 8px; gap: 5px; border-radius: 7px; font-size: 11px;
+  color: #f5d38c; border-color: #584528; background: #211b13;
+}
+.hero-sign-in::after { content: ""; position: absolute; inset: -5px 0; }
 .hero h1 { font-size: clamp(16px, 5vw, 24px); letter-spacing: -.06em; line-height: 1.02; margin: 5px 0 3px; font-weight: 830; text-shadow: 0 2px 12px #030915d9; }
 .hero h1 span { color: var(--gold); }
 .hero p { font-size: 12px; color: #c8cddb; margin: 0; }
