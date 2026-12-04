@@ -80,7 +80,10 @@ app.get('/api/symbols', async (req, res) => {
 app.get('/api/stocks', async (req, res) => {
   if (!database) return res.json(planImport(bundledWatchlist, []).added);
   const { data, error } = await table().select('*').order('row_position');
-  if (error) return res.status(502).json({ error: 'Could not load the shared watchlist.' });
+  if (error) {
+    console.error('Shared watchlist read failed', error.code || 'unknown');
+    return res.status(502).json({ error: 'Could not load the shared watchlist.' });
+  }
   res.json(data);
 });
 
@@ -96,14 +99,20 @@ app.put('/api/stocks/:section/:position', requireAdmin, requireDatabase, async (
   const { data, error } = await table().upsert({
     ...stock, section: req.params.section, row_position: Number(req.params.position),
   }, { onConflict: 'section,row_position' }).select().single();
-  if (error) return res.status(502).json({ error: 'Could not save this stock.' });
+  if (error) {
+    console.error('Shared watchlist save failed', error.code || 'unknown');
+    return res.status(502).json({ error: 'Could not save this stock.' });
+  }
   res.json(data);
 });
 
 app.delete('/api/stocks/:section/:position', requireAdmin, requireDatabase, async (req, res) => {
   const { error } = await table().delete()
     .eq('section', req.params.section).eq('row_position', Number(req.params.position));
-  if (error) return res.status(502).json({ error: 'Could not delete this stock.' });
+  if (error) {
+    console.error('Shared watchlist delete failed', error.code || 'unknown');
+    return res.status(502).json({ error: 'Could not delete this stock.' });
+  }
   res.sendStatus(204);
 });
 
