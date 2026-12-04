@@ -1,6 +1,6 @@
 # Multibagger Stocks Tracker
 
-A public read-only NSE watchlist built with React, Vite, Express, and Supabase Postgres. Visitors can browse without signing in. The administrator manages the shared list through the **Admin sign in** link in the footer.
+A public read-only NSE watchlist built with React, Vite, Express, and Supabase Postgres. Visitors can browse without signing in. The administrator manages the shared list through the **Sign in** button in the banner.
 
 ## Database setup
 

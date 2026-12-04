@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import {
-  Activity, ArrowDown, ArrowRight, ArrowUp, ArrowUpRight, CandlestickChart,
+  ArrowDown, ArrowRight, ArrowUp, ArrowUpRight, CandlestickChart,
   ChevronDown, CircleHelp, Layers3, LogIn, Plus, Pencil,
   ShieldCheck, Target, X, Zap,
 } from 'lucide-react';
@@ -171,7 +171,7 @@ function SignIn({ onClose, onSignIn }) {
     }
   }
 
-  return <Dialog title="Admin sign in" onClose={onClose} busy={busy}>
+  return <Dialog title="Sign in" onClose={onClose} busy={busy}>
     {apiEnabled ? <form onSubmit={submit}>
       <label>Username<input required name="username" autoComplete="username" /></label>
       <label>Password<input required name="password" type="password" autoComplete="current-password" /></label>
@@ -366,7 +366,9 @@ function App() {
     <main className="shell main">
       <section className="hero">
         <div className="hero-content">
-          <div className="hero-label"><Activity size={15} /> NSE WATCHLIST</div>
+          <button type="button" className="button hero-sign-in" onClick={onAccount}>
+            <LogIn size={14} />{canEdit ? 'Sign out' : 'Sign in'}
+          </button>
           <h1><span>Multibagger</span> Stocks Tracker</h1>
           <p>Trade together, achieve together</p>
         </div>
@@ -400,9 +402,6 @@ function App() {
         {install ? <button className="button install" onClick={async () => { await install.prompt(); setInstall(null); }}>
           Install app <ArrowUpRight size={15} /></button> :
           <span><CircleHelp size={15} /> Add to Home Screen from your browser</span>}
-        <button type="button" className="footer-import" onClick={onAccount}>
-          <LogIn size={14} />{canEdit ? 'Admin sign out' : 'Admin sign in'}
-        </button>
       </footer>
     </main>
     {canEdit && selection && <EditDialog selection={selection} onClose={() => setSelection(null)} onSave={save} onDelete={remove} />}
